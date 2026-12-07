@@ -266,6 +266,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .qu input{flex:1;min-width:220px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:14px Nunito,system-ui,sans-serif}
 .qu-ok{background:#1f9d6b !important;color:#fff !important;border-color:#1f9d6b !important}
 @media(max-width:720px){.tk-stats{grid-template-columns:repeat(2,1fr)}.tk-mini button{padding:5px 8px}.lb-row{grid-template-columns:24px 1fr 48px}.lb-bar{grid-column:2 / -1;grid-row:2}.lb-sub{grid-row:3}}
+.push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
+.push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
 #q-pill.show{opacity:.88;transform:none}
 .bd-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
@@ -568,8 +570,52 @@ function statsStrip(){
     <div class="tk-stat"><b>${streak ? "🔥 " : ""}${streak}</b><span>Monday streak</span></div>
     <div class="tk-stat pts"><b id="tk-pts">${pts}</b><span>Points this week</span></div>
     <div class="tk-stat"><b>${doneWk}</b><span>Tasks done this week</span></div>
-    <div class="tk-stat"><b style="color:var(--org)">${flagged}</b><span>Flags on your jobs</span></div></div>`;
+    <div class="tk-stat"><b style="color:var(--org)">${flagged}</b><span>Flags on your jobs</span></div></div>${pushCard()}`;
 }
+/* Push notifications: only in the installed app (GitHub address), test people only for now */
+const PUSH_TEST = ["Butcher"];
+const FB = {apiKey: "AIzaSyD7fXPzetnOtNxOhqaTlxmbnHS0vy8mDcM", authDomain: "milarchi-tracker.firebaseapp.com", projectId: "milarchi-tracker", storageBucket: "milarchi-tracker.firebasestorage.app", messagingSenderId: "623228114693", appId: "1:623228114693:web:5f9251a3f590c89c0ac96c"};
+const VAPID = "BP2ShTb3XywHvy0_o8zw_rQVMDLc_xcvzNz7MQiU5XnRqW7p9EF8L4pwY-EC-sAZPhchfbg8qWZWUIJfE7ybz7g";
+const PUSH = {busy: false, done: false};
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+function pushCard(){
+  if (!API || !PUSH_TEST.includes(real())) return "";
+  let txt, btn = "";
+  if (isIOS() && !isApp()) txt = "To get notifications on iPhone, add this app to your Home Screen (Share, then Add to Home Screen) and open it from there.";
+  else if (!("Notification" in window) || !("serviceWorker" in navigator)) return "";
+  else if (Notification.permission === "denied") txt = "Notifications are blocked. Turn them on in your phone's Settings, under Notifications, MILarchi.";
+  else if (Notification.permission === "granted") { txt = "Notifications are on for this device."; btn = `<button class="btn ghost" id="push-test">Send me a test</button>`; }
+  else { txt = "Get a ping for new tasks, BD follow-ups, things due tomorrow and the Monday confirm."; btn = `<button class="btn" id="push-on">Turn on notifications</button>`; }
+  return `<div class="push-card" id="push-card"><span>🔔 ${txt}</span>${btn}</div>`;
+}
+function loadFB(){
+  if (window.firebase && firebase.messaging) return Promise.resolve();
+  return ["app", "messaging"].reduce((p, n) => p.then(() => new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + n + "-compat.js"; s.onload = res; s.onerror = () => rej(new Error("Couldn't load the notification service")); document.head.appendChild(s); })), Promise.resolve());
+}
+async function pushRegister(){
+  await loadFB(); if (!firebase.apps.length) firebase.initializeApp(FB);
+  const reg = await navigator.serviceWorker.ready;
+  const tok = await firebase.messaging().getToken({vapidKey: VAPID, serviceWorkerRegistration: reg});
+  if (!tok) throw new Error("The phone didn't give a notification address");
+  await gs("pushRegister", [tok]);
+  PUSH.done = true;
+}
+function pushRefresh(){ const c = document.getElementById("push-card"); if (c) c.outerHTML = pushCard(); }
+document.addEventListener("click", async e => {
+  const on = e.target.closest && e.target.closest("#push-on"), test = e.target.closest && e.target.closest("#push-test");
+  if ((!on && !test) || PUSH.busy) return;
+  PUSH.busy = true; (on || test).disabled = true;
+  try {
+    if (on){ const p = await Notification.requestPermission(); if (p !== "granted"){ pushRefresh(); return; } }
+    toast(on ? "Turning on notifications…" : "Sending a test…");
+    if (on || !PUSH.done) await pushRegister();
+    const r = JSON.parse(await gs("pushTest", []));
+    toast(r.ok ? "Done. A test notification is on its way." : "Saved, but the test didn't send. I'll check the server side.");
+  } catch(err){ toast("Couldn't turn on notifications: " + esc(err.message || err)); }
+  finally { PUSH.busy = false; pushRefresh(); }
+});
+addEventListener("load", () => { setTimeout(() => { try { if (API && TOKEN && "Notification" in window && Notification.permission === "granted" && PUSH_TEST.includes(real())) pushRegister().catch(() => {}); } catch(e){} }, 4000); });
 
 function tkCard(x, drag){
   const prop = x.st === "Proposed", late = x.d !== null && x.d < 0, isOpen = TK.open.has(x.id), can = canTouchT(x);

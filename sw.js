@@ -1,6 +1,10 @@
-/* Keeps the app shell on the phone so it opens instantly, even on a bad signal.
-   The page itself always tries the network first, so a new version shows up on the next open. */
-const V = "mt-v1", SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "logo/mil.png", "logo/milk.png", "logo/s316.png"];
+/* Keeps the app shell on the phone so it opens instantly, even on a bad signal,
+   and shows push notifications (Firebase Cloud Messaging). */
+importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js", "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
+firebase.initializeApp({apiKey: "AIzaSyD7fXPzetnOtNxOhqaTlxmbnHS0vy8mDcM", authDomain: "milarchi-tracker.firebaseapp.com", projectId: "milarchi-tracker", storageBucket: "milarchi-tracker.firebasestorage.app", messagingSenderId: "623228114693", appId: "1:623228114693:web:5f9251a3f590c89c0ac96c"});
+firebase.messaging();
+
+const V = "mt-v2", SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "logo/mil.png", "logo/milk.png", "logo/s316.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
