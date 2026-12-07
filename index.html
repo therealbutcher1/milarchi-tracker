@@ -514,10 +514,10 @@ function toolbar(){
   <select id="pri" aria-label="Priority"><option value="">All priorities</option>${["Active","High","Medium","Low","Quotation","On Ice","Complete"].map(x=>`<option ${F.pri===x?"selected":""}>${x}</option>`).join("")}</select>
   <label class="btn"><input type="checkbox" id="flag" ${F.flag?"checked":""}> Flagged only</label></div>`;
 }
-/* Team load: who has room and who's stretched. Leads (their team), directors and admin. Weighted like the morning summary. */
+/* Team load: who has room and who's stretched. Team leads (their own team) and admin only. */
 function teamLoad(t){
   const leads = viewAs ? (viewAs.leads || []) : (MEB().leads || []);
-  if (!(["Director","Admin"].includes(ROLE()) || leads.includes(t.team))) return "";
+  if (!(ROLE() === "Admin" || leads.includes(t.team))) return "";
   const names = (t.people || "").split(",").map(s => s.replace(/\(lead\)/, "").trim()).filter(n => n && !/^No one/.test(n));
   if (!names.length) return "";
   const today = todayIso(), wk = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), T = allTasks();
@@ -568,8 +568,8 @@ function allTasks(){
   }).filter(x => x.id);
 }
 const tSort = (x,y) => ((x.d!==null&&x.d<0)?0:1) - ((y.d!==null&&y.d<0)?0:1) || (x.iso||"9999-99-99").localeCompare(y.iso||"9999-99-99") || ((x.st==="Proposed"?0:1)-(y.st==="Proposed"?0:1));
-/* Task sizes (same rules as the server): Quick 1, Standard 3, Big 7. Guessed from the wording unless picked. */
-const SIZE_PTS = {Quick: 1, Standard: 3, Big: 7};
+/* Task sizes (same rules as the server): Quick 1, Standard 3, Big 6. Guessed from the wording unless picked. */
+const SIZE_PTS = {Quick: 1, Standard: 3, Big: 6};
 const SZ_Q = /^(confirm|chase|send|issue|call|phone|e-?mail|whatsapp|book|check|ask|tell|answer|pass|remind|follow[- ]?up|forward|reply|respond|approve|decide|propose|request|pay|share|upload|print|schedule|arrange|set .*(deadline|date)|give \w+ a call|process .*invoices?|get .*(comments?|confirmation|quotes?|programme|feedback|deposit|choice|sign[- ]?off|approval|answer|reasons))\b/i;
 const SZ_M = /^(review|prepare for|update|revise|price|help)\b/i;
 const SZ_B = /(council (pack|plans?|drawings?|submission)|drawings? pack|technical drawings|render pack|presentation pack|revit model|documentation|tender pack|\bboq\b|bill of quantities|as[- ]?built|working drawings|construction drawings|design development|massing|concept design|building plans|sdp application|site development plan|full set|drawing set)/i;
