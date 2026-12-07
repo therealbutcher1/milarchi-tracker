@@ -268,6 +268,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 @media(max-width:720px){.tk-stats{grid-template-columns:repeat(2,1fr)}.tk-mini button{padding:5px 8px}.lb-row{grid-template-columns:24px 1fr 48px}.lb-bar{grid-column:2 / -1;grid-row:2}.lb-sub{grid-row:3}}
 .nf-push{display:grid;gap:8px;margin-top:18px}.nf-push label{font-weight:700;font-size:13px;margin-top:6px}.nf-push input,.nf-push textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
 .nf-to{display:flex;gap:8px}.nf-to .btn.on{background:var(--ink);color:var(--bg)}.nf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.nf-p{display:flex;align-items:center;gap:8px;font-weight:600!important;margin:0!important}.nf-on{color:#2fd18b;font-size:11px}.nf-off{color:var(--mut,#8a90b4);font-size:11px}
+.tl{margin:4px 0 18px;border:1px solid var(--line);border-radius:14px;padding:0 14px}.tl summary{cursor:pointer;padding:11px 0;font-weight:800;font-size:14px;list-style:none}.tl summary::-webkit-details-marker{display:none}.tl summary::after{content:" ▾";opacity:.6}.tl[open] summary::after{content:" ▴"}
+.tl-rows{display:grid;gap:10px;padding-bottom:6px}.tl-row{display:grid;grid-template-columns:110px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:13px}.tl-row small{color:var(--mut,#8a90b4);font-size:11.5px}
+.tl-bar{height:8px;border-radius:4px;background:var(--soft,#f3f3f6);margin-bottom:3px}.tl-bar i{display:block;height:8px;border-radius:4px}.tl-bar i.over{background:#e24b4a}.tl-bar i.str{background:#e8601e}.tl-bar i.ok{background:#2fd18b}.tl-bar i.room{background:#3b82f6}
+.tl-tag{justify-self:end;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px}.tl-tag.over{background:#fdecec;color:#a32d2d}.tl-tag.str{background:#fdf0e7;color:#993c1d}.tl-tag.ok{background:#e6f8ef;color:#0f6e56}.tl-tag.room{background:#e8f0fd;color:#185fa5}.tl-note{font-size:11.5px;color:var(--mut,#8a90b4);margin:4px 0 12px}
+.tk-sz-sel{max-width:150px}.tk-auto{font-size:11px;color:var(--mut,#8a90b4)}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
 .push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -506,9 +511,29 @@ function toolbar(){
   <select id="pri" aria-label="Priority"><option value="">All priorities</option>${["Active","High","Medium","Low","Quotation","On Ice","Complete"].map(x=>`<option ${F.pri===x?"selected":""}>${x}</option>`).join("")}</select>
   <label class="btn"><input type="checkbox" id="flag" ${F.flag?"checked":""}> Flagged only</label></div>`;
 }
+/* Team load: who has room and who's stretched. Leads (their team), directors and admin. Weighted like the morning summary. */
+function teamLoad(t){
+  const leads = viewAs ? (viewAs.leads || []) : (MEB().leads || []);
+  if (!(["Director","Admin"].includes(ROLE()) || leads.includes(t.team))) return "";
+  const names = (t.people || "").split(",").map(s => s.replace(/\(lead\)/, "").trim()).filter(n => n && !/^No one/.test(n));
+  if (!names.length) return "";
+  const today = todayIso(), wk = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), T = allTasks();
+  const split = s => String(s || "").split(/[\/,&]/).map(x => x.trim()).filter(Boolean);
+  const stageW = p => { const m = /(\d)/.exec(String(p.stage || "")); return m ? [0.5, 1, 1.5, 2, 3, 2][+m[1]] || 1 : 1; };
+  const rows = names.map(n => {
+    let tl = 0, over = 0, open = 0, jl = 0, jobs = 0;
+    T.forEach(x => { if (!["Open","Proposed"].includes(x.st) || !x.owners.includes(n)) return; open++;
+      const w = !x.iso ? 0.5 : x.iso < today ? 1.5 : x.iso <= wk ? 1 : 0; if (x.iso && x.iso < today) over++; tl += SIZE_PTS[sizeOf(x)] * w; });
+    D.projects.forEach(p => { if (!active(p)) return; const dr = split(p.drafter), ov = split(p.overseer);
+      if (dr.includes(n)){ jl += stageW(p); jobs++; } else if (ov.includes(n)){ jl += stageW(p) * 0.5; jobs++; } });
+    const s = Math.round(tl + jl), lab = s >= 65 ? ["Overloaded","over"] : s >= 45 ? ["Stretched","str"] : s >= 25 ? ["Steady","ok"] : ["Has room","room"];
+    return {n, s, over, open, jobs, lab};
+  }).sort((a, b) => b.s - a.s);
+  return `<details class="tl"><summary>Team load this week</summary><div class="tl-rows">${rows.map(r => `<div class="tl-row"><b>${esc(r.n)}</b><div><div class="tl-bar"><i class="${r.lab[1]}" style="width:${Math.min(100, Math.round(r.s / 90 * 100))}%"></i></div><small>${r.over ? r.over + " overdue · " : ""}${r.open} open task${r.open===1?"":"s"} · ${r.jobs} job${r.jobs===1?"":"s"}</small></div><span class="tl-tag ${r.lab[1]}">${r.lab[0]}</span></div>`).join("")}</div><p class="tl-note">Sized tasks due in the next 7 days (overdue counts 1.5×) plus active jobs weighted by stage.</p></details>`;
+}
 function teamView(t){
   const L = D.projects.filter(p=>p.team===t.team);
-  return `<section class="band"><div class="wrap"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h1>${esc(t.team)}</h1>${real()?`<button class="btn" id="np" data-team="${esc(t.team)}" style="background:var(--ink);color:var(--bg)">+ New project</button>`:""}</div><p class="sub">${esc(t.company)} · ${esc(t.people)} · ${L.filter(active).length} active</p>
+  return `<section class="band"><div class="wrap"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h1>${esc(t.team)}</h1>${real()?`<button class="btn" id="np" data-team="${esc(t.team)}" style="background:var(--ink);color:var(--bg)">+ New project</button>`:""}</div><p class="sub">${esc(t.company)} · ${esc(t.people)} · ${L.filter(active).length} active</p>${teamLoad(t)}
   ${toolbar()}<div id="tbl">${table(filtered(L))}</div></div></section>`;
 }
 function mine(){
@@ -536,10 +561,25 @@ function allTasks(){
     const iso = tIso(tval(a,"Due")), d = iso ? days(iso) : null;
     return { a, id: tval(a,"Action ID"), text: tval(a,"Action") || "(no action text)", st: tval(a,"Status") || "Open", iso, d,
       pid: tval(a,"Project ID"), pname: tval(a,"Project Name"), det: tval(a,"Details"), src: tval(a,"Source email"),
-      by: tval(a,"Assigned By"), doneOn: tIso(tval(a,"Done On")), owners: a.owners };
+      by: tval(a,"Assigned By"), doneOn: tIso(tval(a,"Done On")), sz: tval(a,"Size"), owners: a.owners };
   }).filter(x => x.id);
 }
 const tSort = (x,y) => ((x.d!==null&&x.d<0)?0:1) - ((y.d!==null&&y.d<0)?0:1) || (x.iso||"9999-99-99").localeCompare(y.iso||"9999-99-99") || ((x.st==="Proposed"?0:1)-(y.st==="Proposed"?0:1));
+/* Task sizes (same rules as the server): Quick 1, Standard 3, Big 7. Guessed from the wording unless picked. */
+const SIZE_PTS = {Quick: 1, Standard: 3, Big: 7};
+const SZ_Q = /^(confirm|chase|send|issue|call|phone|e-?mail|whatsapp|book|check|ask|tell|answer|pass|remind|follow[- ]?up|forward|reply|respond|approve|decide|propose|request|pay|share|upload|print|schedule|arrange|set .*(deadline|date)|give \w+ a call|process .*invoices?|get .*(comments?|confirmation|quotes?|programme|feedback|deposit|choice|sign[- ]?off|approval|answer|reasons))\b/i;
+const SZ_M = /^(review|prepare for|update|revise|price|help)\b/i;
+const SZ_B = /(council (pack|plans?|drawings?|submission)|drawings? pack|technical drawings|render pack|presentation pack|revit model|documentation|tender pack|\bboq\b|bill of quantities|as[- ]?built|working drawings|construction drawings|design development|massing|concept design|building plans|sdp application|site development plan|full set|drawing set)/i;
+const SZ_BS = /^(prepare|complete|draw( up)?|design|develop|model|produce|redraw|detail|document)\b/i;
+function guessSize(text){ let s = String(text||"").trim(); const m = /^([^:]{1,28}?)\s+[-–:]\s*(.+)$/.exec(s); if (m) s = m[2].trim();
+  if (SZ_Q.test(s)) return "Quick"; if (SZ_M.test(s) && !SZ_B.test(s)) return "Standard"; if (SZ_B.test(s) || SZ_BS.test(s)) return "Big"; return "Standard"; }
+const sizeOf = x => SIZE_PTS[x.sz] ? x.sz : guessSize(x.text);
+function ptsOf(x, late){
+  let s = sizeOf(x);
+  if (s === "Big" && x.by && x.owners.includes(x.by) && x.by === real() && !(["Director","Admin"].includes(MEB().role) || (MEB().leads||[]).length)) s = "Standard";
+  const n = SIZE_PTS[s]; return late ? Math.ceil(n / 2) : n;
+}
+const sizeSel = (id, cur, text) => `<select id="${id}" class="tk-sz-sel" aria-label="Task size"><option value="">Auto: ${guessSize(text)}</option>${["Quick","Standard","Big"].map(s => `<option value="${s}" ${cur===s?"selected":""}>${s} · ${SIZE_PTS[s]} pt${s==="Quick"?"":"s"}</option>`).join("")}</select>`;
 const tBand = x => (x.d !== null && x.d <= 0) ? 0 : 1;
 function myOrder(list){
   const pos = {}; (((D.orders||{})[me])||[]).forEach((k,i) => { pos[k] = i; });
@@ -638,12 +678,12 @@ function tkCard(x, drag){
       ${due}<span class="tk-chev">▼</span>
     </div>
     <div class="tk-more">
-      ${editing ? `<div class="tk-edit"><input id="te-text" value="${esc(x.text)}" maxlength="120"><input id="te-due" type="date" value="${esc(x.iso)}">${assign.length?`<select id="te-own"><option value="">${esc(x.owners.join(", "))}</option>${assign.map(n=>`<option>${esc(n)}</option>`).join("")}</select>`:""}<button class="btn tk-save" data-act="save">Save</button><button class="btn" data-act="cancel">Cancel</button></div>` : ""}
+      ${editing ? `<div class="tk-edit"><input id="te-text" value="${esc(x.text)}" maxlength="120"><input id="te-due" type="date" value="${esc(x.iso)}">${sizeSel("te-size", x.sz, x.text)}${assign.length?`<select id="te-own"><option value="">${esc(x.owners.join(", "))}</option>${assign.map(n=>`<option>${esc(n)}</option>`).join("")}</select>`:""}<button class="btn tk-save" data-act="save">Save</button><button class="btn" data-act="cancel">Cancel</button></div>` : ""}
       ${x.det?`<div class="tk-details">${esc(x.det)}</div>`:""}
       <div class="tk-kv"><span>Project</span><div>${proj}</div>
       <span>Owner</span><div>${esc(x.owners.join(", "))}</div>
       ${x.by && x.by !== me ? `<span>Assigned by</span><div><span class="tk-from">From ${esc(x.by)}</span></div>` : ""}
-      <span>Due</span><div>${longDue}</div><span>Status</span><div>${esc(x.st)}</div></div>
+      <span>Due</span><div>${longDue}</div><span>Size</span><div>${sizeOf(x)} · ${SIZE_PTS[sizeOf(x)]} pt${sizeOf(x)==="Quick"?"":"s"}${x.sz?"":` <span class="tk-auto">auto</span>`}</div><span>Status</span><div>${esc(x.st)}</div></div>
       ${x.src?`<div class="tk-src">${esc(x.src)}</div>`:""}
       ${can && !editing?`<div class="tk-acts"><button class="tk-link" data-act="edit">Edit${assign.length?" / reassign":""}</button>${!prop?`<button class="tk-link" data-act="dismiss">Remove</button>`:""}</div>`:""}
     </div></div>`;
@@ -664,6 +704,7 @@ function tasksPanel(){
       <div class="tk-add-opts">
         <input id="ta-proj" list="ta-projs" placeholder="Project (optional)"><datalist id="ta-projs">${projOpts}</datalist>
         <input id="ta-due" type="date">
+        ${sizeSel("ta-size", "", "")}
         ${assign.length?`<select id="ta-who" class="tk-who"><option value="">Assign to: me</option>${assign.map(n=>`<option>${esc(n)}</option>`).join("")}</select>`:""}
         <button class="btn tk-save" data-act="add">Add</button><button class="btn" data-act="addcancel">Cancel</button>
       </div></div>`:""}
@@ -722,7 +763,7 @@ function predictPts(x, status){
   if (prev === "Dismissed") g -= sum(/^(Task dismissed|pending)/);
   if (status === "Proposed") g -= sum(/^(Task accepted|pending)/);
   if (x.owners.includes(me)) {
-    if (status === "Done") g += (x.pid || x.pname) ? (x.d !== null && x.d < 0 ? 1 : 3) : 1;
+    if (status === "Done"){ const n = ptsOf(x, x.d !== null && x.d < 0); g += (x.pid || x.pname) ? n : Math.min(n, 3); }
   }
   return g;
 }
@@ -809,14 +850,14 @@ document.addEventListener("click", e => {
     const owner = $("#ta-who") ? $("#ta-who").value : "";
     a.disabled = true;
     const tmp = "TK-new-" + Date.now(), due = $("#ta-due").value, A = D.actions = D.actions || {headers: [], rows: []}, f = {};
-    ["Action ID","Action","Status","Due","Project ID","Project Name","Source email","Assigned By","Done On"].forEach(h => { if (!A.headers.some(x => x.toLowerCase() === h.toLowerCase())) A.headers.push(h); });
+    ["Action ID","Action","Status","Due","Project ID","Project Name","Source email","Assigned By","Done On","Size"].forEach(h => { if (!A.headers.some(x => x.toLowerCase() === h.toLowerCase())) A.headers.push(h); });
     const put = (h, v) => { f[tcol(h)] = v; };
     const pr = pid ? D.projects.find(q => q.id === pid) : null;
-    put("Action ID", tmp); put("Action", text); put("Status", "Open"); put("Due", due); put("Project ID", pid); put("Project Name", pr ? pr.name : ""); put("Source email", "Added on site"); put("Assigned By", me);
+    put("Action ID", tmp); put("Action", text); put("Status", "Open"); put("Due", due); put("Project ID", pid); put("Project Name", pr ? pr.name : ""); put("Source email", "Added on site"); put("Assigned By", me); const size = $("#ta-size") ? $("#ta-size").value : ""; put("Size", size);
     (A.rows = A.rows || []).push({owners: [owner || me], f});
     TK.addOpen = false; refreshMine();
     toast(owner ? `Sent to <b>${esc(owner)}</b>. They'll see "From ${esc(me)}"` : "Added");
-    call("addTask", [{text, pid, due, owner, as: AS()}], r => { if (r.id) f[tcol("Action ID")] = r.id; refreshMine(); },
+    call("addTask", [{text, pid, due, owner, size, as: AS()}], r => { if (r.id) f[tcol("Action ID")] = r.id; refreshMine(); },
       () => { A.rows = A.rows.filter(x => x.f !== f); }, true);
     return;
   }
@@ -832,6 +873,7 @@ document.addEventListener("click", e => {
   if (act === "cancel"){ TK.edit = null; refreshMine(); return; }
   if (act === "save"){
     const f = { text: $("#te-text").value, due: $("#te-due").value };
+    if ($("#te-size")) f.size = $("#te-size").value;
     if ($("#te-own") && $("#te-own").value) f.owner = $("#te-own").value;
     a.disabled = true;
     f.as = AS();
@@ -1207,6 +1249,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.matches("tr.row")) detail(D.projects[+e.target.dataset.id]); });
 document.addEventListener("input", e => {
+  if (e.target.id==="ta-text" || e.target.id==="te-text"){ const sel = $(e.target.id==="ta-text" ? "#ta-size" : "#te-size"); if (sel && sel.options[0]) sel.options[0].textContent = "Auto: " + guessSize(e.target.value); }
   if (e.target.id==="va"){ viewAs = (D.roster||[]).find(r=>r.name===e.target.value) || null; me = viewAs ? viewAs.name : real(); location.hash = "mine"; render(); return; }
   if (e.target.id==="q"){ F.q = e.target.value; rerenderTable(); }
   if (e.target.id==="pri"){ F.pri = e.target.value; rerenderTable(); }
