@@ -888,7 +888,7 @@ function pushCard(){
   else if (!("Notification" in window) || !("serviceWorker" in navigator)) return "";
   else if (Notification.permission === "denied") txt = "Notifications are blocked. Turn them on in your phone's Settings, under Notifications, MILarchi.";
   else if (Notification.permission === "granted") { txt = "Notifications are on for this device."; btn = `<button class="btn ghost" id="push-test">Send me a test</button>`; }
-  else { txt = "Get a ping for new tasks, BD follow-ups, things due tomorrow and the Monday confirm."; btn = `<button class="btn" id="push-on">Turn on notifications</button>`; }
+  else { txt = "Get a ping for new tasks, " + (seesBD() ? "BD follow-ups, " : "") + "your morning summary and things due tomorrow."; btn = `<button class="btn" id="push-on">Turn on notifications</button>`; }
   return `<div class="push-card" id="push-card"><span>🔔 ${txt}</span>${btn}</div>`;
 }
 function loadFB(){
