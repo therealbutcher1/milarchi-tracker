@@ -882,7 +882,7 @@ const PUSH = {busy: false, done: false};
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 function pushCard(){
-  if (!API || !PUSH_TEST.includes(real())) return "";
+  if (!API || !!!real()) return "";
   let txt, btn = "";
   if (isIOS() && !isApp()) txt = "To get notifications on iPhone, add this app to your Home Screen (Share, then Add to Home Screen) and open it from there.";
   else if (!("Notification" in window) || !("serviceWorker" in navigator)) return "";
@@ -917,7 +917,7 @@ document.addEventListener("click", async e => {
   } catch(err){ toast("Couldn't turn on notifications: " + esc(err.message || err)); }
   finally { PUSH.busy = false; pushRefresh(); }
 });
-addEventListener("load", () => { setTimeout(() => { try { if (API && TOKEN && "Notification" in window && Notification.permission === "granted" && PUSH_TEST.includes(real())) pushRegister().catch(() => {}); } catch(e){} }, 4000); });
+addEventListener("load", () => { setTimeout(() => { try { if (API && TOKEN && "Notification" in window && Notification.permission === "granted" && !!real()) pushRegister().catch(() => {}); } catch(e){} }, 4000); });
 
 function tkCard(x, drag){
   const prop = x.st === "Proposed", late = x.d !== null && x.d < 0, isOpen = TK.open.has(x.id), can = canTouchT(x);
