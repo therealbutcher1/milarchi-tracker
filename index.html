@@ -266,6 +266,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .qu input{flex:1;min-width:220px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:14px Nunito,system-ui,sans-serif}
 .qu-ok{background:#1f9d6b !important;color:#fff !important;border-color:#1f9d6b !important}
 @media(max-width:720px){.tk-stats{grid-template-columns:repeat(2,1fr)}.tk-mini button{padding:5px 8px}.lb-row{grid-template-columns:24px 1fr 48px}.lb-bar{grid-column:2 / -1;grid-row:2}.lb-sub{grid-row:3}}
+.nf-push{display:grid;gap:8px;margin-top:18px}.nf-push label{font-weight:700;font-size:13px;margin-top:6px}.nf-push input,.nf-push textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:inherit;font:inherit}
+.nf-to{display:flex;gap:8px}.nf-to .btn.on{background:var(--ink);color:var(--bg)}.nf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.nf-p{display:flex;align-items:center;gap:8px;font-weight:600!important;margin:0!important}.nf-on{color:#2fd18b;font-size:11px}.nf-off{color:var(--mut,#8a90b4);font-size:11px}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
 .push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -1132,14 +1134,60 @@ document.addEventListener("click", e => {
     if (REV.list.length) bdDialog((D.bd||[]).find(x => x.id === REV.list[0]));
   }
 });
+/* Admin only: write a notification and send it to everyone or picked people */
+const seesNotify = () => MEB().role === "Admin" && !viewAs;
+const NT = {to: "all", pick: new Set(), status: null, armed: false};
+function notifyView(){
+  if (!seesNotify()) return `<section class="band"><div class="wrap"><h1>Notify</h1><p class="sub">This is for the admin only.</p></div></section>`;
+  const people = (D.roster || []).map(r => r.name), st = NT.status || [], on = n => (st.find(x => x.name === n) || {}).on;
+  if (!NT.status) gs("pushStatus", []).then(s => { NT.status = JSON.parse(s); if (location.hash === "#notify") nfPeople(); }).catch(() => {});
+  return `<section class="band"><div class="wrap" style="max-width:640px">
+    <div class="dots"><i></i><i></i><i></i></div><h1>Notify</h1>
+    <p class="sub">Write a notification and send it to people's phones. Only people with the app on their home screen and notifications turned on will get it.</p>
+    <form id="nf-push" class="nf-push">
+      <label>To</label>
+      <div class="nf-to"><button type="button" class="btn ${NT.to==="all"?"on":""}" data-nto="all">Everyone</button><button type="button" class="btn ${NT.to==="pick"?"on":""}" data-nto="pick">Pick people</button></div>
+      <div id="nf-people">${nfPeopleHtml(people, on)}</div>
+      <label for="nf-title">Title</label><input id="nf-title" maxlength="60" placeholder="e.g. Friday drinks 🍻" autocomplete="off">
+      <label for="nf-body">Message</label><textarea id="nf-body" maxlength="200" rows="3" placeholder="What do you want to say?"></textarea>
+      <button class="btn" id="nf-send" style="background:var(--ink);color:var(--bg)">Send</button>
+      <p class="sub" id="nf-msg"></p>
+    </form></div></section>`;
+}
+function nfPeopleHtml(people, on){
+  const st = !!NT.status;
+  if (NT.to === "all") return `<p class="sub">${st ? NT.status.filter(x => x.on).length + " of " + NT.status.length + " people have notifications on." : "Checking who has notifications on…"}</p>`;
+  return `<div class="nf-list">${people.map(n => `<label class="nf-p"><input type="checkbox" data-np="${esc(n)}" ${NT.pick.has(n)?"checked":""}> ${esc(n)} ${st ? (on(n) ? '<span class="nf-on">on</span>' : '<span class="nf-off">no app yet</span>') : ""}</label>`).join("")}</div>`;
+}
+function nfPeople(){ const el = $("#nf-people"); if (!el) return; const st = NT.status || []; el.innerHTML = nfPeopleHtml((D.roster || []).map(r => r.name), n => (st.find(x => x.name === n) || {}).on); }
+function nfCount(){ return NT.to === "all" ? (D.roster || []).length : NT.pick.size; }
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-nto]"); if (t){ NT.to = t.dataset.nto; NT.armed = false; document.querySelectorAll("[data-nto]").forEach(b => b.classList.toggle("on", b === t)); nfPeople(); const s = $("#nf-send"); if (s) s.textContent = "Send"; }
+});
+document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.np !== undefined){ e.target.checked ? NT.pick.add(e.target.dataset.np) : NT.pick.delete(e.target.dataset.np); NT.armed = false; const s = $("#nf-send"); if (s) s.textContent = "Send"; } });
+document.addEventListener("submit", e => {
+  if (e.target.id !== "nf-push") return; e.preventDefault();
+  const title = $("#nf-title").value.trim(), body = $("#nf-body").value.trim(), btn = $("#nf-send"), n = nfCount();
+  if (!title && !body){ $("#nf-msg").textContent = "Write something first."; return; }
+  if (!n){ $("#nf-msg").textContent = "Pick who to send it to."; return; }
+  if (!NT.armed){ NT.armed = true; btn.textContent = "Tap again to send to " + (NT.to === "all" ? "everyone" : n + (n === 1 ? " person" : " people")); return; }
+  NT.armed = false; btn.disabled = true; btn.textContent = "Sending…";
+  gs("pushSend", [{to: NT.to === "all" ? "all" : [...NT.pick], title, body}]).then(s => {
+    const r = JSON.parse(s);
+    $("#nf-msg").textContent = "Sent to " + (r.sent.length ? r.sent.join(", ") : "nobody") + "." + (r.off.length ? " Not sent to " + r.off.length + " (no app or notifications off yet)." : "");
+    if (r.sent.length){ $("#nf-title").value = ""; $("#nf-body").value = ""; }
+    toast(r.sent.length ? "Notification sent" : "Nobody had notifications on yet");
+  }).catch(err => { $("#nf-msg").textContent = "Couldn't send: " + (err.message || err); })
+    .finally(() => { btn.disabled = false; btn.textContent = "Send"; });
+});
 function render(){
   if (!TOKEN || !D) return showLogin();
   const h = location.hash.slice(1) || (me ? (isDir() ? "overview" : "mine") : "signin");
-  const tabs = [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]);
+  const tabs = [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]).concat(seesNotify()?[["notify","Notify"]]:[]);
   $("#nav").innerHTML = tabs.map(([k,l])=>`<a href="#${k}" ${k===h?'aria-current="page"':""}>${esc(l)}</a>`).join("");
   $("#who").innerHTML = me ? `<span class="av">${esc(me[0])}</span><span>${esc(me)}${ROLE()?" · "+esc(ROLE()):" · view only"}</span>${D.me&&D.me.name?"":`<button class="btn" id="out">Switch</button>`}${D.roster?`<select id="va" aria-label="View as" style="min-height:40px;padding:6px 10px"><option value="">View as…</option>${D.roster.map(r=>`<option ${viewAs&&viewAs.name===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select>`:""}<button class="btn" id="lo">Sign out</button>` : `<a class="btn" href="#signin" style="text-decoration:none">Sign in</a>`;
   const t = D.teams.find(t=>"team-"+slug(t.team)===h);
-  $("#view").innerHTML = (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : t ? teamView(t) : overview());
+  $("#view").innerHTML = (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : h==="notify" ? notifyView() : t ? teamView(t) : overview());
   window.scrollTo(0,0);
 }
 function rerenderTable(){
