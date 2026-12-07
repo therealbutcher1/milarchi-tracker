@@ -28,5 +28,6 @@ rep('<?!= mil ?>', 'logo/mil.png', 2)
 rep('<?!= milk ?>', 'logo/milk.png')
 rep('<?!= s316 ?>', 'logo/s316.png')
 rep('<script>window.BOOT = <?!= data ?>;</script>', '<script>window.BOOT = null; window.MT_API = "%s";\nif ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));</script>' % API)
+rep('window.STUDIO_POSTER = window.STUDIO_POSTER || "";', 'window.STUDIO_POSTER = "studio-poster.png";')
 assert '<?' not in h
 open(out, 'w').write(h)
