@@ -276,6 +276,21 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .tk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.tk-chips span{padding:6px 12px;border-radius:999px;background:var(--soft,#f3f3f6);font-size:13px}.tk-chips b{font-weight:800}.tk-chips .fl b{color:var(--org)}
 .tk-short>.tk-card:nth-child(n+9){display:none}.tk-showall{margin:8px 0 4px;font-size:13px;min-height:36px}
 .pj{margin-top:18px;border-top:1px solid var(--line)}.pj>summary{cursor:pointer;list-style:none;padding:14px 0;font:800 20px Nunito,system-ui,sans-serif}.pj>summary::-webkit-details-marker{display:none}.pj>summary span{font-size:13px;font-weight:600;color:var(--mut,#8a90b4);margin-left:8px}.pj>summary::after{content:" ▾";font-size:14px;opacity:.6}.pj[open]>summary::after{content:" ▴"}
+.mnav{display:none}
+#msheet{position:fixed;inset:0;z-index:120;background:rgba(10,10,14,.38);display:flex;align-items:flex-end;opacity:0;transition:opacity .18s}
+#msheet.show{opacity:1}#msheet .sh{background:var(--bg);width:100%;border-radius:22px 22px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom));max-height:78vh;overflow:auto;transform:translateY(30px);transition:transform .22s}
+#msheet.show .sh{transform:none}.sh-grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 6px}
+#msheet h4{font-size:12px;color:var(--mute);margin:14px 0 2px;font-weight:700;text-transform:none}
+#msheet a,#msheet .it{display:block;width:100%;text-align:left;padding:13px 2px;font:700 16px Nunito,system-ui,sans-serif;color:var(--ink);text-decoration:none;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
+#msheet select{width:100%;min-height:44px;margin-top:6px;border-radius:12px;padding:8px 12px;font-size:16px}.sh-who{font-size:13px;color:var(--mute);padding:6px 2px}
+@media(max-width:760px){
+  #nav{display:none}.who select,.who .btn,.who>span:not(.av){display:none}
+  .mnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--bg);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .mnav button{background:none;border:0;color:var(--mute);font:700 11px Nunito,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:50px;cursor:pointer}
+  .mnav button.on{color:var(--mag)}.mnav svg{width:23px;height:23px}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  #q-pill{bottom:calc(76px + env(safe-area-inset-bottom)) !important}.tk-toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
 .push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -1230,11 +1245,47 @@ document.addEventListener("submit", e => {
   }).catch(err => { $("#nf-msg").textContent = "Couldn't send: " + (err.message || err); })
     .finally(() => { btn.disabled = false; btn.textContent = "Send"; });
 });
+/* Phones: bottom tab bar (My work, Teams, Overview, More). Teams and More open a sheet from the bottom. Wider screens keep the top tabs. */
+let MN_TABS = [];
+const MN_ICON = {
+  mine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
+  teams: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/></svg>',
+  overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
+};
+function mnav(h, tabs){
+  MN_TABS = tabs;
+  let el = document.getElementById("mnav");
+  if (!el){ el = document.createElement("nav"); el.id = "mnav"; el.className = "mnav"; el.setAttribute("aria-label", "Main"); document.body.appendChild(el); }
+  const cur = h === "mine" ? "mine" : /^team-/.test(h) ? "teams" : h === "overview" ? "overview" : "more";
+  el.innerHTML = [["mine","My work"],["teams","Teams"],["overview","Overview"],["more","More"]].map(([k,l]) => `<button data-mn="${k}" class="${k===cur?"on":""}">${MN_ICON[k]}<span>${l}</span></button>`).join("");
+}
+function msheet(kind){
+  closeSheet();
+  const teams = MN_TABS.filter(t => /^team-/.test(t[0])), more = MN_TABS.filter(t => !/^team-/.test(t[0]) && !["overview","mine"].includes(t[0]));
+  const link = ([k,l]) => `<a href="#${k}" data-sh="1">${esc(l)}</a>`;
+  let body = kind === "teams" ? `<h4>Teams</h4>${teams.map(link).join("")}` : `${more.length ? `<h4>More</h4>${more.map(link).join("")}` : ""}`;
+  if (kind === "more"){
+    if (D && D.roster) body += `<h4>View as</h4><select id="va2" aria-label="View as"><option value="">Me (${esc(real())})</option>${D.roster.map(r => `<option ${viewAs && viewAs.name === r.name ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select>`;
+    body += `<h4>Account</h4><div class="sh-who">${esc(me || "")}${ROLE() ? " · " + esc(ROLE()) : ""}</div><button class="it" id="lo">Sign out</button>`;
+  }
+  const s = document.createElement("div"); s.id = "msheet"; s.innerHTML = `<div class="sh" role="dialog" aria-label="${kind === "teams" ? "Teams" : "More"}"><i class="sh-grab"></i>${body}</div>`;
+  document.body.appendChild(s); requestAnimationFrame(() => s.classList.add("show"));
+}
+function closeSheet(){ const s = document.getElementById("msheet"); if (s) s.remove(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-mn]");
+  if (b){ const k = b.dataset.mn; if (k === "teams" || k === "more"){ document.getElementById("msheet") ? closeSheet() : msheet(k); } else { closeSheet(); location.hash = k; } return; }
+  if (e.target.id === "msheet" || (e.target.closest && e.target.closest("[data-sh]"))) closeSheet();
+});
+document.addEventListener("input", e => { if (e.target.id === "va2"){ viewAs = (D.roster || []).find(r => r.name === e.target.value) || null; me = viewAs ? viewAs.name : real(); closeSheet(); location.hash = "mine"; render(); } });
+addEventListener("hashchange", closeSheet);
 function render(){
   if (!TOKEN || !D) return showLogin();
   const h = location.hash.slice(1) || (me ? (isDir() ? "overview" : "mine") : "signin");
   const tabs = [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]).concat(seesNotify()?[["notify","Notify"]]:[]);
   $("#nav").innerHTML = tabs.map(([k,l])=>`<a href="#${k}" ${k===h?'aria-current="page"':""}>${esc(l)}</a>`).join("");
+  mnav(h, tabs);
   $("#who").innerHTML = me ? `<span class="av">${esc(me[0])}</span><span>${esc(me)}${ROLE()?" · "+esc(ROLE()):" · view only"}</span>${D.me&&D.me.name?"":`<button class="btn" id="out">Switch</button>`}${D.roster?`<select id="va" aria-label="View as" style="min-height:40px;padding:6px 10px"><option value="">View as…</option>${D.roster.map(r=>`<option ${viewAs&&viewAs.name===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select>`:""}<button class="btn" id="lo">Sign out</button>` : `<a class="btn" href="#signin" style="text-decoration:none">Sign in</a>`;
   const t = D.teams.find(t=>"team-"+slug(t.team)===h);
   $("#view").innerHTML = (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : h==="notify" ? notifyView() : t ? teamView(t) : overview());
