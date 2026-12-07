@@ -517,6 +517,7 @@ function toolbar(){
 /* Team load: who has room and who's stretched. Team leads (their own team) and admin only. */
 function teamLoad(t){
   const leads = viewAs ? (viewAs.leads || []) : (MEB().leads || []);
+  if (ROLE() === "Director") return "";
   if (!(ROLE() === "Admin" || leads.includes(t.team))) return "";
   const names = (t.people || "").split(",").map(s => s.replace(/\(lead\)/, "").trim()).filter(n => n && !/^No one/.test(n));
   if (!names.length) return "";
