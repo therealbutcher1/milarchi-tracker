@@ -273,6 +273,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .tl-bar{height:8px;border-radius:4px;background:var(--soft,#f3f3f6);margin-bottom:3px}.tl-bar i{display:block;height:8px;border-radius:4px}.tl-bar i.over{background:#e24b4a}.tl-bar i.str{background:#e8601e}.tl-bar i.ok{background:#2fd18b}.tl-bar i.room{background:#3b82f6}
 .tl-tag{justify-self:end;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px}.tl-tag.over{background:#fdecec;color:#a32d2d}.tl-tag.str{background:#fdf0e7;color:#993c1d}.tl-tag.ok{background:#e6f8ef;color:#0f6e56}.tl-tag.room{background:#e8f0fd;color:#185fa5}.tl-note{font-size:11.5px;color:var(--mut,#8a90b4);margin:4px 0 12px}
 .tk-sz-sel{max-width:150px}.tk-auto{font-size:11px;color:var(--mut,#8a90b4)}
+.tk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.tk-chips span{padding:6px 12px;border-radius:999px;background:var(--soft,#f3f3f6);font-size:13px}.tk-chips b{font-weight:800}.tk-chips .fl b{color:var(--org)}
+.tk-short>.tk-card:nth-child(n+9){display:none}.tk-showall{margin:8px 0 4px;font-size:13px;min-height:36px}
+.pj{margin-top:18px;border-top:1px solid var(--line)}.pj>summary{cursor:pointer;list-style:none;padding:14px 0;font:800 20px Nunito,system-ui,sans-serif}.pj>summary::-webkit-details-marker{display:none}.pj>summary span{font-size:13px;font-weight:600;color:var(--mut,#8a90b4);margin-left:8px}.pj>summary::after{content:" ▾";font-size:14px;opacity:.6}.pj[open]>summary::after{content:" ▴"}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
 .push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -541,7 +544,7 @@ function mine(){
   const L = D.projects.filter(p=>people(p).includes(me)).sort(rank);
   return `<section class="band"><div class="wrap">${dots}<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h1>${esc(me)}'s work</h1>${real()?`<button class="btn" id="np" data-team="" style="background:var(--ink);color:var(--bg)">+ New project</button>`:""}</div>
   <p class="sub">${L.filter(active).length} active · ${L.filter(urgent).length} flagged · as drafter or overseer, all teams</p>
-  ${statsStrip()}${tasksPanel()}<h2 style="margin:8px 0 10px;font-size:20px">Projects</h2>${toolbar()}<div id="tbl">${table(filtered(L),{team:true,flat:true})}</div></div></section>`;
+  ${statsStrip()}${tasksPanel()}<details class="pj" id="pj" ${store.get("mt-pj") === "1" ? "open" : ""}><summary>Your projects <span>${L.filter(active).length} active</span></summary>${toolbar()}<div id="tbl">${table(filtered(L),{team:true,flat:true})}</div></details></div></section>`;
 }
 /* ===== Tasks, points and leaderboard (Season 1) ===== */
 const MEB = () => (D && D.me) || {};
@@ -609,11 +612,11 @@ function statsStrip(){
   const doneWk = allTasks().filter(x => x.owners.includes(me) && x.st === "Done" && x.doneOn >= ws).length;
   const flagged = D.projects.filter(p => people(p).includes(me) && urgent(p)).length;
   const streak = (P.streak||{})[me] || 0;
-  return `<div class="tk-stats" id="tk-stats">
-    <div class="tk-stat"><b>${streak ? "🔥 " : ""}${streak}</b><span>Monday streak</span></div>
-    <div class="tk-stat pts"><b id="tk-pts">${pts}</b><span>Points this week</span></div>
-    <div class="tk-stat"><b>${doneWk}</b><span>Tasks done this week</span></div>
-    <div class="tk-stat"><b style="color:var(--org)">${flagged}</b><span>Flags on your jobs</span></div></div>${pushCard()}`;
+  return `<div id="tk-stats"><div class="tk-chips">
+    <span>${streak ? "🔥 " : ""}<b>${streak}</b> week streak</span>
+    <span><b id="tk-pts">${pts}</b> pts this week</span>
+    <span><b>${doneWk}</b> done this week</span>
+    ${flagged ? `<span class="fl"><b>${flagged}</b> flag${flagged === 1 ? "" : "s"} on your jobs</span>` : ""}</div>${pushCard()}</div>`;
 }
 /* Push notifications: only in the installed app (GitHub address), test people only for now */
 const PUSH_TEST = ["Butcher"];
@@ -689,6 +692,8 @@ function tkCard(x, drag){
     </div></div>`;
 }
 
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#tk-showall")){ TK.all = !TK.all; refreshMine(); } });
+document.addEventListener("toggle", e => { if (e.target && e.target.id === "pj") store.set("mt-pj", e.target.open ? "1" : null); }, true);
 function tasksPanel(){
   const T = allTasks(), mineT = T.filter(x => x.owners.includes(me));
   const open = myOrder(mineT.filter(x => x.st === "Proposed" || x.st === "Open").sort(tSort));
@@ -708,7 +713,8 @@ function tasksPanel(){
         ${assign.length?`<select id="ta-who" class="tk-who"><option value="">Assign to: me</option>${assign.map(n=>`<option>${esc(n)}</option>`).join("")}</select>`:""}
         <button class="btn tk-save" data-act="add">Add</button><button class="btn" data-act="addcancel">Cancel</button>
       </div></div>`:""}
-    <div class="tk-list" id="tk-mine">${open.length ? open.map(x => tkCard(x, true)).join("") : `<div class="tk-empty">All clear. Lekker. 🎉</div>`}</div>
+    <div class="tk-list${TK.all ? "" : " tk-short"}" id="tk-mine">${open.length ? open.map(x => tkCard(x, true)).join("") : `<div class="tk-empty">All clear. Lekker. 🎉</div>`}</div>
+    ${open.length > 8 ? `<button class="btn tk-showall" id="tk-showall">${TK.all ? "Show less" : "Show " + (open.length - 8) + " more"}</button>` : ""}
     ${doneToday.length?`<details class="tk-done"><summary>Done today (${doneToday.length})</summary>${doneToday.map(x=>{const g=ptsFor(x.id);return `<div class="tk-done-item" data-tid="${esc(x.id)}"><button class="tk-dtick" data-act="untick" title="Untick">${CHECK}</button><s>${esc(x.text)}</s>${g?`<b>+${g}</b>`:""}<button class="tk-link" data-act="untick">Untick</button></div>`;}).join("")}</details>`:""}
     ${assigned.length?`<details class="tk-done"><summary>Assigned by you (${assigned.length} open)</summary><div class="tk-list" style="margin-top:8px">${assigned.map(x => tkCard(x)).join("")}</div></details>`:""}
   </section>`;
