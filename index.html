@@ -559,7 +559,8 @@ function assignNames(){
   let names = [];
   if (BOSS()) { names = (D.people||[]).concat(DIRECTORS); D.teams.forEach(t => names = names.concat(fromTeams(t))); }
   else (MEB().leads||[]).forEach(l => { const t = D.teams.find(x => x.team === l); if (t) names = names.concat(fromTeams(t)); });
-  return Array.from(new Set(names.map(String))).filter(n => n && n !== real()).sort();
+  if (viewAs && real()) names = names.concat([real()]);
+  return Array.from(new Set(names.map(String))).filter(n => n && n !== me).sort();
 }
 
 function statsStrip(){
