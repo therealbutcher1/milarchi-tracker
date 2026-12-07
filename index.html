@@ -305,7 +305,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <script>window.onerror = function (m, s, l, c) { var v = document.getElementById("view"); if (v) v.innerHTML = '<section class="band"><div class="wrap"><h2>Something went wrong loading the tracker</h2><p class="sub">' + String(m).replace(/</g, "&lt;") + " (line " + l + ":" + c + ")</p></div></section>"; };</script>
 <script>window.BOOT = null; window.MT_API = "https://script.google.com/macros/s/AKfycbxmV98gtBpUBCFNfZDdKPM6-AIIjZocxlhrxIPFxwJc5d2IORtCACEJcWkdopOQjbUDIw/exec";
-if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(() => {}));</script>
 <script>
 {
 const DIRECTORS = ["Matt","Rogan","Rua"];
