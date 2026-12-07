@@ -309,6 +309,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .su-lock{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13px;margin:0 0 12px}.su-note{font-size:11.5px;color:var(--mute);margin:16px 0 4px}
 .su-office{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.su-desk{border:1px solid var(--line);border-radius:18px;padding:8px;background:var(--bg);text-align:left;cursor:pointer;color:var(--ink);font:inherit}.su-desk.me{border-color:var(--mag)}
 .su-mini{border-radius:12px;overflow:hidden;background:var(--soft);margin-bottom:6px}.su-mini svg{display:block;width:100%;height:auto}.su-desk b{display:block;font-size:13px}.su-desk small{color:var(--mute);font-size:11px}.su-back{margin-bottom:10px;min-height:36px}
+.su-sell{margin-top:2px;font-size:12px}@media(min-width:761px){.su-office{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.su-desk{padding:10px}.su-desk b{font-size:14px}.su-desk small{font-size:12px}.su-visit .su-room{max-width:900px}}
 .su-sheet{text-align:center}.su-sheet-art{width:120px;height:120px;margin:6px auto;border-radius:18px;background:var(--soft);padding:8px}.su-sheet-art svg{width:100%;height:100%}.su-sheet h3{margin:6px 0 2px}.su-price{font-weight:700;display:flex;justify-content:center;gap:6px;align-items:center}
 .su-check{display:flex;gap:8px;justify-content:center;align-items:center;font-size:14px;margin:8px 0}.su-wide{display:block;width:100%;margin-top:8px;min-height:46px}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
@@ -368,7 +369,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   {id:'zoe',name:'Zoe',style:'long',skin:SKINS[0],hair:HAIRS[3],outfit:'dress',color:'#456b7a',description:'An adult fictional guest in a blue dress and heels.'},
   {id:'leo',name:'Leo',style:'short',skin:SKINS[2],hair:HAIRS[1],outfit:'jacket',color:'#625d82',description:'An adult fictional guest in a tailored violet jacket.'}
  ];
- const GUEST_PRICE=100;
+ const GUEST_PRICE=100,SELL_BACK=0.5;
  const clone=x=>JSON.parse(JSON.stringify(x));
  const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  function day(ts){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ts)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}catch(e){return new Date(+new Date(ts)+72e5).toISOString().slice(0,10);}}
@@ -428,6 +429,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   const t=totals(s,now);if(t.balance<GUEST_PRICE)throw Error('You need '+(GUEST_PRICE-t.balance)+' more coins.');
   return commit(s,n=>{const guest={id:uid(),style:styleId,active:true,at:new Date(now).toISOString()};(n.guests=n.guests||[]).push(guest);const p={id:uid(),requestId,kind:'guest',item:'guest:'+styleId,guestId:guest.id,price:GUEST_PRICE,at:guest.at};n.purchases.push(p);return {guest,purchase:p};});
  }
+ function sellPrice(s,itemId){const p=s.purchases.find(p=>p.item===itemId&&p.kind!=='guest');return p?Math.floor(p.price*SELL_BACK):0;}
+ function sell(s,itemId,{now=Date.now()}={}){
+  const item=ITEMS[itemId];if(!item||item.starter)throw Error('Starter items stay with your studio.');
+  const i=s.purchases.findIndex(p=>p.item===itemId&&p.kind!=='guest');if(i<0)return {state:s,duplicate:true};
+  const p=s.purchases[i],refund=Math.floor(p.price*SELL_BACK),fb={desk:'base-desk',chair:'base-chair',top:'base-top',shoes:'base-shoes'};
+  return commit(s,n=>{n.purchases.splice(i,1);if(p.price-refund>0)n.purchases.push({id:uid(),requestId:uid(),kind:'sale',item:'sold:'+itemId,price:p.price-refund,at:new Date(now).toISOString()});if(n.equipped[item.slot]===itemId){if(fb[item.slot])n.equipped[item.slot]=fb[item.slot];else delete n.equipped[item.slot];}return {refund};});
+ }
  function toggleGuest(s,id){if(!(s.guests||[]).some(g=>g.id===id))throw Error('Guest not found.');return commit(s,n=>{n.guests=n.guests.map(g=>g.id===id?{...g,active:!g.active}:g);});}
  function publicRoom(s,now=Date.now()){
   const t=totals(s,now);return {person:s.person,appearance:clone(s.appearance),equipped:clone(s.equipped),guests:(s.guests||[]).map(g=>({style:g.style,active:g.active})),publicXP:t.xp,publicWeekly:t.weekly,publicLevel:t.level.number,milestoneCount:closeouts(s)};
@@ -442,6 +450,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   const ids=new Set();for(const e of s.events){if(typeof e.id!=='string'||ids.has(e.id)||typeof e.source!=='string'||!Number.isInteger(e.points)||e.coins!==e.points||typeof e.reason!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.day)||!/^\d{4}-\d{2}-\d{2}$/.test(e.week)||!Number.isFinite(Date.parse(e.at)))throw Error('Invalid reward history.');ids.add(e.id);}
   const guests=s.guests||[],guestIds=new Set();for(const g of guests){if(typeof g.id!=='string'||guestIds.has(g.id)||!GUEST_STYLES.some(x=>x.id===g.style)||typeof g.active!=='boolean')throw Error('Invalid guest collection.');guestIds.add(g.id);}
   const bought=new Set(),guestPurchases=new Set();for(const p of s.purchases){
+   if(p.kind==='sale'){if(!Number.isInteger(p.price)||p.price<0)throw Error('Invalid sale history.');continue;}
    if(p.kind==='guest'){const g=guests.find(g=>g.id===p.guestId);if(!g||guestPurchases.has(p.guestId)||p.item!=='guest:'+g.style||p.price!==GUEST_PRICE)throw Error('Invalid guest purchase.');guestPurchases.add(p.guestId);}
    else {if(!ITEMS[p.item]||ITEMS[p.item].starter||bought.has(p.item)||!Number.isInteger(p.price)||p.price<0)throw Error('Invalid purchase history.');bought.add(p.item);}
   }
@@ -452,7 +461,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   if(typeof s.settings.quiet!=='boolean')throw Error('Invalid settings.');
   return {...clone(s),guests:clone(guests)};
  }
- const API={CATALOG,STARTERS,ITEMS,LEVELS,SKINS,HAIRS,GUEST_STYLES,GUEST_PRICE,uid,day,week,fresh,level,totals,owns,netSource,award,reverse,addTask,complete,undoTask,reviewTask,purchase,equip,unequip,appearance,validate,clone,closeouts,closeProject,purchaseGuest,toggleGuest,publicRoom,rankRooms};
+ const API={CATALOG,STARTERS,ITEMS,LEVELS,SKINS,HAIRS,GUEST_STYLES,GUEST_PRICE,SELL_BACK,sellPrice,sell,uid,day,week,fresh,level,totals,owns,netSource,award,reverse,addTask,complete,undoTask,reviewTask,purchase,equip,unequip,appearance,validate,clone,closeouts,closeProject,purchaseGuest,toggleGuest,publicRoom,rankRooms};
  root.StudioCore=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -1514,29 +1523,52 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "va2"){ viewAs = (D.roster || []).find(r => r.name === e.target.value) || null; me = viewAs ? viewAs.name : real(); closeSheet(); location.hash = "mine"; render(); } });
 addEventListener("hashchange", closeSheet);
-/* ---------- My Studio (phone app only). Coins = lifetime tracker points. Drawings and rules are Jordan's StudioCore and StudioArt. ---------- */
-const STU = {data: null, office: null, loading: false, tab: "shop", cat: "All", preview: null, visit: null, guestPage: 0, err: ""};
+/* ---------- My Studio (phone app) and The Office (web and iPad). Coins = lifetime tracker points. Drawings and rules are Jordan's StudioCore and StudioArt.
+   Every studio change shows at once and is remembered on this phone; the server just stores it quietly in the background (no Sheet involved). ---------- */
+const STU = {data: null, office: null, loading: false, tab: "shop", cat: "All", preview: null, visit: null, guestPage: 0, err: "", who: null, fresh: false, ver: 0, pend: 0, bad: false, chain: Promise.resolve()};
+const onStu = () => /^#(studio|office)$/.test(location.hash);
+const SKEY = () => "mt-studio-" + real();
+function studioCache(){ try { if (!viewAs && STU.data) localStorage.setItem(SKEY(), JSON.stringify({me: STU.data, office: STU.office})); } catch(e){} }
+function studioWho(){
+  const w = viewAs ? viewAs.name : real();
+  if (STU.who === w) return;
+  STU.who = w; STU.data = null; STU.fresh = false; STU.preview = null;
+  if (!viewAs) try { const c = JSON.parse(localStorage.getItem(SKEY()) || "null"); if (c && c.me && c.me.person === w){ STU.data = c.me; if (!STU.office) STU.office = c.office; } } catch(e){}
+}
+function officeMine(){ if (STU.office && STU.data && !viewAs) STU.office = STU.office.map(p => p.person === STU.data.person ? Object.assign({}, p, SC().publicRoom(STU.data)) : p); }
 const seesStudio = () => !!API && !!window.StudioCore && matchMedia("(max-width:760px)").matches;
 const SC = () => window.StudioCore, SA = () => window.StudioArt;
 const SLOT_NAME = {head:"Headwear",eyes:"Eyewear",top:"Top",shoes:"Shoes",hand:"In hand",desk:"Desk",chair:"Chair",desktop:"On the desk",plant:"Desk plant",tallplant:"Tall plant",shelf:"Shelf",art:"Wall art",rug:"Rug",wall:"Wall",floor:"Floor",equipment:"Equipment"};
 const coin = n => `<span class="su-coin">${SA().icon("coin")}${n}</span>`;
 function studioLoad(force){
-  if (STU.loading || (STU.data && !force)) return;
+  studioWho();
+  if (STU.loading || (STU.fresh && STU.office && !force)) return;
   STU.loading = true;
-  gs("studioGet", [AS()]).then(s => { const r = JSON.parse(s); STU.data = r.me; STU.office = r.office; STU.err = ""; }).catch(e => { STU.err = String(e.message || e); })
-    .finally(() => { STU.loading = false; if (location.hash === "#studio") studioPaint(); });
+  const who = STU.who, ver = STU.ver;
+  gs("studioGet", [AS()]).then(s => {
+    const r = JSON.parse(s); STU.office = r.office; STU.err = ""; STU.fresh = true;
+    if (who === STU.who && ver === STU.ver && !STU.pend) STU.data = r.me;
+    officeMine(); studioCache();
+  }).catch(e => { STU.err = String(e.message || e); })
+    .finally(() => { STU.loading = false; if (onStu()) studioPaint(); });
 }
-function studioPaint(){ const el = document.getElementById("su-root"); if (el) el.outerHTML = studioView(); }
+function studioPaint(){ const el = document.getElementById("su-root"); if (el) el.outerHTML = seesStudio() ? studioView() : officeView(); }
 function studioDo(action, args, local, msg){
   if (viewAs){ toast("Studio changes are for your own studio. Switch back to yourself first."); return; }
   const C = SC(); let r;
   try { r = local(C.clone(STU.data)); } catch (e) { toast(esc(e.message || e)); return; }
-  STU.data = r.state; STU.preview = null; studioPaint(); if (msg) toast(msg);
-  bg("studioDo", [action, args], s => { STU.data = JSON.parse(s).me; if (location.hash === "#studio") studioPaint(); }, () => { STU.data = null; studioLoad(true); });
+  STU.data = r.state; STU.ver++; STU.preview = null; officeMine(); studioPaint(); studioCache(); if (msg) toast(msg);
+  STU.pend++;
+  STU.chain = STU.chain.then(() => gs("studioDo", [action, args])).then(() => {}, e => {
+    const m = String(e && e.message || e);
+    if (/SIGNED_OUT/.test(m)) { signedOut("Please sign in again."); return; }
+    toast("That studio change didn't save: " + esc(m)); STU.bad = true;
+  }).then(() => { STU.pend--; if (!STU.pend && STU.bad){ STU.bad = false; STU.ver++; studioLoad(true); } });
 }
 function studioView(){
-  if (!seesStudio()) return `<section class="band" id="su-root"><div class="wrap">${dots}<h1>My Studio</h1><p class="sub">My Studio lives in the MILarchi phone app. Open it on your phone from the home-screen icon.</p></div></section>`;
-  if (!STU.data){ studioLoad(); return `<section class="band" id="su-root"><div class="wrap">${dots}<h1>My Studio</h1><p class="sub">${STU.err ? "Couldn't open your studio: " + esc(STU.err) : "Opening your studio…"}</p></div></section>`; }
+  if (!seesStudio()) return officeView();
+  studioLoad();
+  if (!STU.data){ return `<section class="band" id="su-root"><div class="wrap">${dots}<h1>My Studio</h1><p class="sub">${STU.err ? "Couldn't open your studio: " + esc(STU.err) : "Opening your studio…"}</p></div></section>`; }
   const C = SC(), A = SA();
   if (STU.visit){
     const p = (STU.office || []).find(x => x.person === STU.visit);
@@ -1555,7 +1587,7 @@ function studioView(){
     <div class="su-level"><div class="su-bar"><i style="width:${prog}%"></i></div><small>${l.next ? (l.next - t.xp) + " points to Level " + (l.number + 1) : "Top level reached"} · ${t.xp} lifetime points${active > 6 ? ` · <button class="su-link" data-su="gpage">Next guests</button>` : ""}</small></div>
     <div class="su-tabs">${tabs.map(([k,n]) => `<button class="${STU.tab === k ? "on" : ""}" data-su="tab" data-v="${k}">${n}</button>`).join("")}</div>
     ${STU.tab === "office" ? studioOffice() : STU.tab === "look" ? studioLook(s) : STU.tab === "guests" ? studioGuests(s, t) : studioShop(s, t, STU.tab === "mine")}
-    <p class="su-note">Buying spends coins only. Your points and the leaderboard stay exactly the same.</p>
+    <p class="su-note">Buying spends coins only. Your points and the leaderboard stay exactly the same. Selling gives back half of what you paid.</p>
   </div></section>`;
 }
 function studioShop(s, t, owned){
@@ -1566,7 +1598,8 @@ function studioShop(s, t, owned){
     const has = C.owns(s, it.id), on = s.equipped[it.slot] === it.id, locked = !has && lvl < it.level;
     const btn = has ? (on ? (it.starter ? `<span class="su-tag">In use</span>` : `<button class="btn" data-su="unequip" data-v="${it.slot}">Take off</button>`) : `<button class="btn su-go" data-su="equip" data-v="${it.id}">Use</button>`)
       : locked ? `<span class="su-tag">Level ${it.level}</span>` : t.balance >= it.price ? `<button class="btn su-go" data-su="buy" data-v="${it.id}">Buy</button>` : `<span class="su-tag">Need ${it.price - t.balance}</span>`;
-    return `<div class="su-item${on ? " on" : ""}${STU.preview === it.id ? " pv" : ""}"><button class="su-art" data-su="preview" data-v="${it.id}" aria-label="Preview ${esc(it.name)}">${A.item(it.id)}</button><b>${esc(it.name)}</b><small>${SLOT_NAME[it.slot] || ""} · ${it.starter ? "Included" : coin(it.price)}</small>${btn}</div>`;
+    const sell = has && !it.starter ? `<button class="su-link su-sell" data-su="sell" data-v="${it.id}">Sell for ${C.sellPrice(s, it.id)}</button>` : "";
+    return `<div class="su-item${on ? " on" : ""}${STU.preview === it.id ? " pv" : ""}"><button class="su-art" data-su="preview" data-v="${it.id}" aria-label="Preview ${esc(it.name)}">${A.item(it.id)}</button><b>${esc(it.name)}</b><small>${SLOT_NAME[it.slot] || ""} · ${it.starter ? "Included" : coin(it.price)}</small>${btn}${sell}</div>`;
   };
   return `<div class="su-cats">${["All","Character","Furniture","Decor","Finishes"].map(c => `<button class="${STU.cat === c ? "on" : ""}" data-su="cat" data-v="${c}">${c}</button>`).join("")}</div>
     ${items.length ? `<div class="su-grid">${items.map(card).join("")}</div>` : `<p class="sub">${owned ? "Nothing here yet. Pick your first item in the shop." : "Nothing in this group."}</p>`}`;
@@ -1586,11 +1619,32 @@ function studioGuests(s, t){
     <div class="su-grid">${C.GUEST_STYLES.map(g => `<div class="su-item"><div class="su-art">${A.guest(g.id)}</div><b>${esc(g.name)}</b><small>${g.outfit === "dress" ? "Evening outfit" : g.outfit === "jacket" ? "Tailored jacket" : "Studio casual"} · ${coin(C.GUEST_PRICE)}</small>${!open ? `<span class="su-tag">Locked</span>` : t.balance >= C.GUEST_PRICE ? `<button class="btn su-go" data-su="guest" data-v="${g.id}">Invite</button>` : `<span class="su-tag">Need ${C.GUEST_PRICE - t.balance}</span>`}</div>`).join("")}</div>
     ${mine.length ? `<h4>Your guests (${mine.length})</h4><div class="su-wear">${mine.map((g, i) => `<div><span>${esc(C.GUEST_STYLES.find(x => x.id === g.style).name)} #${i + 1}</span><b>${g.active ? "In your studio" : "Resting"}</b><button class="su-link" data-su="tguest" data-v="${g.id}">${g.active ? "Rest" : "Bring back"}</button></div>`).join("")}</div>` : ""}`;
 }
-function studioOffice(){
+function officeGrid(){
   const C = SC(), A = SA(), list = C.rankRooms(STU.office || [], "xp");
-  return `<p class="sub" style="margin:4px 0 12px">Everyone's studio, ranked by lifetime points. Tap one to visit.</p><div class="su-office">${list.map(p => `<button class="su-desk${p.person === real() ? " me" : ""}" data-su="visit" data-v="${esc(p.person)}"><div class="su-mini">${A.room(p)}</div><b>${p.rank}. ${esc(p.person)}</b><small>Level ${p.publicLevel} · ${p.publicXP} pts${p.guests.filter(g => g.active).length ? " · " + p.guests.filter(g => g.active).length + " guests" : ""}</small></button>`).join("")}</div>`;
+  return `<div class="su-office">${list.map(p => `<button class="su-desk${p.person === real() ? " me" : ""}" data-su="visit" data-v="${esc(p.person)}"><div class="su-mini">${A.room(p)}</div><b>${p.rank}. ${esc(p.person)}</b><small>Level ${p.publicLevel} · ${p.publicXP} pts${p.guests.filter(g => g.active).length ? " · " + p.guests.filter(g => g.active).length + " guests" : ""}</small></button>`).join("")}</div>`;
+}
+function studioOffice(){ return `<p class="sub" style="margin:4px 0 12px">Everyone's studio, ranked by lifetime points. Tap one to visit.</p>` + officeGrid(); }
+/* Web and iPad: The Office only. Look around everyone's studio; building your own happens in the phone app. */
+function officeView(){
+  studioLoad();
+  const C = SC(), A = SA();
+  if (!STU.office) return `<section class="band su" id="su-root"><div class="wrap">${dots}<h1>The Office</h1><p class="sub">${STU.err ? "Couldn't open the office: " + esc(STU.err) : "Opening the office…"}</p></div></section>`;
+  if (STU.visit){
+    const p = STU.office.find(x => x.person === STU.visit);
+    if (p) return `<section class="band su su-visit" id="su-root"><div class="wrap"><button class="btn su-back" data-su="back">← Back to the office</button><h1>${esc(p.person)}'s studio</h1><p class="sub">Level ${p.publicLevel} · ${esc(C.LEVELS[p.publicLevel - 1].name)} · ${p.publicXP} lifetime points</p><div class="su-room">${A.room(p)}</div></div></section>`;
+    STU.visit = null;
+  }
+  return `<section class="band su" id="su-root"><div class="wrap">${dots}<h1>The Office</h1><p class="sub">Everyone's studio, ranked by lifetime points. Click one to visit. You build and decorate your own in the MILarchi phone app.</p>${officeGrid()}</div></section>`;
 }
 function studioConfirm(kind, id){
+  if (kind === "sell"){
+    const C = SC(), A = SA(), it = C.ITEMS[id], back = C.sellPrice(STU.data, id), t = C.totals(STU.data);
+    closeSheet();
+    const el = document.createElement("div"); el.id = "msheet";
+    el.innerHTML = `<div class="sh su-sheet" role="dialog" aria-label="Sell"><i class="sh-grab"></i><div class="su-sheet-art">${A.item(id)}</div><h3>Sell ${esc(it.name)}?</h3><p class="sub">You get half of what you paid back. You can buy it again later.</p><p class="su-price">+${coin(back)} · you'll have ${t.balance + back}</p><button class="btn su-go su-wide" data-su="confirm" data-k="sell" data-v="${esc(id)}">Sell for ${back} coins</button><button class="btn su-wide" data-su="cancel">Keep it</button></div>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+    return;
+  }
   const C = SC(), A = SA(), s = STU.data, t = C.totals(s), it = kind === "buy" ? C.ITEMS[id] : C.GUEST_STYLES.find(g => g.id === id), price = kind === "buy" ? it.price : C.GUEST_PRICE;
   closeSheet();
   const el = document.createElement("div"); el.id = "msheet";
@@ -1607,11 +1661,12 @@ document.addEventListener("click", e => {
   else if (a === "gpage"){ STU.guestPage++; studioPaint(); }
   else if (a === "visit"){ STU.visit = v; studioPaint(); scrollTo(0, 0); }
   else if (a === "back"){ STU.visit = null; studioPaint(); }
-  else if (a === "buy" || a === "guest") studioConfirm(a, v);
+  else if (a === "buy" || a === "guest" || a === "sell") studioConfirm(a, v);
   else if (a === "cancel") closeSheet();
   else if (a === "confirm"){
     const req = C.uid(), eq = !!(document.getElementById("su-eq") || {}).checked; closeSheet();
-    if (b.dataset.k === "buy") studioDo("buy", {id: v, requestId: req, equipNow: eq}, s => C.purchase(s, v, {requestId: req, equipNow: eq}), esc(C.ITEMS[v].name) + " is yours");
+    if (b.dataset.k === "sell"){ const back = C.sellPrice(STU.data, v); studioDo("sell", {id: v}, s => C.sell(s, v), esc(C.ITEMS[v].name) + " sold · +" + back + " coins"); }
+    else if (b.dataset.k === "buy") studioDo("buy", {id: v, requestId: req, equipNow: eq}, s => C.purchase(s, v, {requestId: req, equipNow: eq}), esc(C.ITEMS[v].name) + " is yours");
     else studioDo("guest", {style: v, requestId: req}, s => C.purchaseGuest(s, v, {requestId: req}), esc(C.GUEST_STYLES.find(g => g.id === v).name) + " joined your studio");
   }
   else if (a === "equip") studioDo("equip", {id: v}, s => C.equip(s, v));
@@ -1619,16 +1674,16 @@ document.addEventListener("click", e => {
   else if (a === "look") studioDo("look", {key: b.dataset.k, value: v}, s => C.appearance(s, b.dataset.k, v));
   else if (a === "tguest") studioDo("toggleGuest", {id: v}, s => C.toggleGuest(s, v));
 });
-addEventListener("hashchange", () => { if (location.hash === "#studio" && STU.data) studioLoad(true); });
+addEventListener("hashchange", () => { STU.visit = null; if (onStu()) studioLoad(true); });
 function render(){
   if (!TOKEN || !D) return showLogin();
   const h = location.hash.slice(1) || (me ? (isDir() ? "overview" : "mine") : "signin");
-  const tabs = [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]).concat(seesNotify()?[["notify","Notify"]]:[]);
+  const tabs = [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]).concat(seesNotify()?[["notify","Notify"]]:[]).concat(window.StudioCore && !seesStudio()?[["office","Office"]]:[]);
   $("#nav").innerHTML = tabs.map(([k,l])=>`<a href="#${k}" ${k===h?'aria-current="page"':""}>${esc(l)}</a>`).join("");
   mnav(h, tabs);
   $("#who").innerHTML = me ? `<span class="av">${esc(me[0])}</span><span>${esc(me)}${ROLE()?" · "+esc(ROLE()):" · view only"}</span>${D.me&&D.me.name?"":`<button class="btn" id="out">Switch</button>`}${D.roster?`<select id="va" aria-label="View as" style="min-height:40px;padding:6px 10px"><option value="">View as…</option>${D.roster.map(r=>`<option ${viewAs&&viewAs.name===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select>`:""}<button class="btn" id="lo">Sign out</button>` : `<a class="btn" href="#signin" style="text-decoration:none">Sign in</a>`;
   const t = D.teams.find(t=>"team-"+slug(t.team)===h);
-  $("#view").innerHTML = (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : h==="notify" ? notifyView() : h==="studio" ? studioView() : t ? teamView(t) : overview());
+  $("#view").innerHTML = (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : h==="notify" ? notifyView() : h==="studio" ? studioView() : h==="office" ? officeView() : t ? teamView(t) : overview());
   window.scrollTo(0,0);
 }
 function rerenderTable(){
