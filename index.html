@@ -1499,7 +1499,7 @@ function mnav(h, tabs){
   let el = document.getElementById("mnav");
   if (!el){ el = document.createElement("nav"); el.id = "mnav"; el.className = "mnav"; el.setAttribute("aria-label", "Main"); document.body.appendChild(el); }
   const cur = h === "mine" ? "mine" : h === "studio" ? "studio" : /^team-/.test(h) ? "teams" : h === "overview" ? "overview" : "more";
-  const items = [["mine","My work"],["teams","Teams"],["overview","Overview"]].concat(seesStudio() ? [["studio","Studio"]] : []).concat([["more","More"]]);
+  const items = (seesStudio() ? [["studio","Studio"]] : []).concat([["teams","Teams"],["overview","Overview"],["mine","My work"],["more","More"]]);
   el.style.gridTemplateColumns = "repeat(" + items.length + ",1fr)";
   el.innerHTML = items.map(([k,l]) => `<button data-mn="${k}" class="${k===cur?"on":""}">${MN_ICON[k]}<span>${l}</span></button>`).join("");
 }
@@ -1572,7 +1572,7 @@ function studioView(){
   const C = SC(), A = SA();
   if (STU.visit){
     const p = (STU.office || []).find(x => x.person === STU.visit);
-    if (p) return `<section class="band su" id="su-root"><div class="wrap"><button class="btn su-back" data-su="back">← Back</button><h1>${esc(p.person)}'s studio</h1><p class="sub">Level ${p.publicLevel} · ${esc(C.LEVELS[p.publicLevel - 1].name)} · ${p.publicXP} lifetime points</p><div class="su-room">${A.room(p)}</div></div></section>`;
+    if (p) return `<section class="band su" id="su-root"><div class="wrap"><button class="btn su-back" data-su="back">← Back</button><h1>${esc(p.person)}'s studio</h1>${seesPts() ? `<p class="sub">Level ${p.publicLevel} · ${esc(C.LEVELS[p.publicLevel - 1].name)} · ${p.publicXP} lifetime points</p>` : ""}<div class="su-room">${A.room(p)}</div></div></section>`;
     STU.visit = null;
   }
   const s = STU.data, t = C.totals(s), l = t.level, prog = l.next ? Math.round(Math.min(100, Math.max(0, (t.xp - l.start) / (l.next - l.start) * 100))) : 100;
@@ -1620,10 +1620,12 @@ function studioGuests(s, t){
     ${mine.length ? `<h4>Your guests (${mine.length})</h4><div class="su-wear">${mine.map((g, i) => `<div><span>${esc(C.GUEST_STYLES.find(x => x.id === g.style).name)} #${i + 1}</span><b>${g.active ? "In your studio" : "Resting"}</b><button class="su-link" data-su="tguest" data-v="${g.id}">${g.active ? "Rest" : "Bring back"}</button></div>`).join("")}</div>` : ""}`;
 }
 function officeGrid(){
-  const C = SC(), A = SA(), list = C.rankRooms(STU.office || [], "xp");
-  return `<div class="su-office">${list.map(p => `<button class="su-desk${p.person === real() ? " me" : ""}" data-su="visit" data-v="${esc(p.person)}"><div class="su-mini">${A.room(p)}</div><b>${p.rank}. ${esc(p.person)}</b><small>Level ${p.publicLevel} · ${p.publicXP} pts${p.guests.filter(g => g.active).length ? " · " + p.guests.filter(g => g.active).length + " guests" : ""}</small></button>`).join("")}</div>`;
+  const C = SC(), A = SA(), pts = seesPts(), list = pts ? C.rankRooms(STU.office || [], "xp") : (STU.office || []).slice().sort((a, b) => a.person.localeCompare(b.person));
+  return `<div class="su-office">${list.map(p => `<button class="su-desk${p.person === real() ? " me" : ""}" data-su="visit" data-v="${esc(p.person)}"><div class="su-mini">${A.room(p)}</div><b>${pts ? p.rank + ". " : ""}${esc(p.person)}</b>${pts ? `<small>Level ${p.publicLevel} · ${p.publicXP} pts${p.guests.filter(g => g.active).length ? " · " + p.guests.filter(g => g.active).length + " guests" : ""}</small>` : ""}</button>`).join("")}</div>`;
 }
-function studioOffice(){ return `<p class="sub" style="margin:4px 0 12px">Everyone's studio, ranked by lifetime points. Tap one to visit.</p>` + officeGrid(); }
+/* Only the admin sees points and ranks. Everyone else just sees the rooms: how good the stuff is says it all. */
+const seesPts = () => MEB().role === "Admin" && !viewAs;
+function studioOffice(){ return `<p class="sub" style="margin:4px 0 12px">${seesPts() ? "Everyone's studio, ranked by lifetime points (only you see the points)." : "Everyone's studio."} Tap one to visit.</p>` + officeGrid(); }
 /* Web and iPad: The Office only. Look around everyone's studio; building your own happens in the phone app. */
 function officeView(){
   studioLoad();
@@ -1631,10 +1633,10 @@ function officeView(){
   if (!STU.office) return `<section class="band su" id="su-root"><div class="wrap">${dots}<h1>The Office</h1><p class="sub">${STU.err ? "Couldn't open the office: " + esc(STU.err) : "Opening the office…"}</p></div></section>`;
   if (STU.visit){
     const p = STU.office.find(x => x.person === STU.visit);
-    if (p) return `<section class="band su su-visit" id="su-root"><div class="wrap"><button class="btn su-back" data-su="back">← Back to the office</button><h1>${esc(p.person)}'s studio</h1><p class="sub">Level ${p.publicLevel} · ${esc(C.LEVELS[p.publicLevel - 1].name)} · ${p.publicXP} lifetime points</p><div class="su-room">${A.room(p)}</div></div></section>`;
+    if (p) return `<section class="band su su-visit" id="su-root"><div class="wrap"><button class="btn su-back" data-su="back">← Back to the office</button><h1>${esc(p.person)}'s studio</h1>${seesPts() ? `<p class="sub">Level ${p.publicLevel} · ${esc(C.LEVELS[p.publicLevel - 1].name)} · ${p.publicXP} lifetime points</p>` : ""}<div class="su-room">${A.room(p)}</div></div></section>`;
     STU.visit = null;
   }
-  return `<section class="band su" id="su-root"><div class="wrap">${dots}<h1>The Office</h1><p class="sub">Everyone's studio, ranked by lifetime points. Click one to visit. You build and decorate your own in the MILarchi phone app.</p>${officeGrid()}</div></section>`;
+  return `<section class="band su" id="su-root"><div class="wrap">${dots}<h1>The Office</h1><p class="sub">${seesPts() ? "Everyone's studio, ranked by lifetime points (only you see the points)." : "Everyone's studio."} Click one to visit. You build and decorate your own in the MILarchi phone app.</p>${officeGrid()}</div></section>`;
 }
 function studioConfirm(kind, id){
   if (kind === "sell"){
