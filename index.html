@@ -374,7 +374,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
  function day(ts){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ts)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}catch(e){return new Date(+new Date(ts)+72e5).toISOString().slice(0,10);}}
  function week(ts){const d=new Date(day(ts)+'T12:00:00+02:00');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return day(d);}
  function fresh(person){return {version:1,person,revision:0,events:[],purchases:[],guests:[],tasks:[],appearance:{skin:SKINS[1],hair:HAIRS[0],style:'short'},equipped:{top:'base-top',shoes:'base-shoes',desk:'base-desk',chair:'base-chair'},settings:{quiet:false},createdAt:new Date().toISOString()};}
- function level(xp){let i=0;LEVELS.forEach((l,j)=>{if(xp>=l.xp)i=j;});return {number:i+1,name:LEVELS[i].name,start:LEVELS[i].xp,next:LEVELS[i+1]?.xp??null};}
+ function level(xp){let i=0;LEVELS.forEach((l,j)=>{if(xp>=l.xp)i=j;});return {number:i+1,name:LEVELS[i].name,start:LEVELS[i].xp,next:(LEVELS[i+1]?LEVELS[i+1].xp:null)};}
  function totals(s,now=Date.now()){const xp=s.events.reduce((a,e)=>a+e.points,0),earned=s.events.reduce((a,e)=>a+e.coins,0),spent=s.purchases.reduce((a,p)=>a+p.price,0);return {xp,earned,spent,balance:earned-spent,spendable:Math.max(0,earned-spent),weekly:s.events.filter(e=>e.week===week(now)).reduce((a,e)=>a+e.points,0),level:level(xp)};}
  function owns(s,id){return STARTERS.some(x=>x.id===id)||s.purchases.some(p=>p.item===id);}
  function netSource(s,source){return s.events.filter(e=>e.source===source).reduce((a,e)=>a+e.points,0);}
@@ -426,7 +426,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   if(!GUEST_STYLES.some(g=>g.id===styleId))throw Error('Choose a studio guest.');
   if(closeouts(s)<1)throw Error('Complete a project closeout milestone to unlock studio guests.');
   const t=totals(s,now);if(t.balance<GUEST_PRICE)throw Error('You need '+(GUEST_PRICE-t.balance)+' more coins.');
-  return commit(s,n=>{const guest={id:uid(),style:styleId,active:true,at:new Date(now).toISOString()};(n.guests??=[]).push(guest);const p={id:uid(),requestId,kind:'guest',item:'guest:'+styleId,guestId:guest.id,price:GUEST_PRICE,at:guest.at};n.purchases.push(p);return {guest,purchase:p};});
+  return commit(s,n=>{const guest={id:uid(),style:styleId,active:true,at:new Date(now).toISOString()};(n.guests=n.guests||[]).push(guest);const p={id:uid(),requestId,kind:'guest',item:'guest:'+styleId,guestId:guest.id,price:GUEST_PRICE,at:guest.at};n.purchases.push(p);return {guest,purchase:p};});
  }
  function toggleGuest(s,id){if(!(s.guests||[]).some(g=>g.id===id))throw Error('Guest not found.');return commit(s,n=>{n.guests=n.guests.map(g=>g.id===id?{...g,active:!g.active}:g);});}
  function publicRoom(s,now=Date.now()){
