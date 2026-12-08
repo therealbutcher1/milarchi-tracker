@@ -928,7 +928,7 @@ function pushCard(){
   if (isIOS() && !isApp()) txt = "To get notifications on iPhone, add this app to your Home Screen (Share, then Add to Home Screen) and open it from there.";
   else if (!("Notification" in window) || !("serviceWorker" in navigator)) return "";
   else if (Notification.permission === "denied") txt = "Notifications are blocked. Turn them on in your phone's Settings, under Notifications, MILarchi.";
-  else if (Notification.permission === "granted") { const r = D.remind == null ? 15 : D.remind; txt = "Notifications are on for this device."; btn = `<label class="push-rem">Remind me <select id="push-rem">${[[15,"15 min before"],[30,"30 min before"],[60,"1 hour before"],[0,"Off"]].map(o => `<option value="${o[0]}" ${o[0]===r?"selected":""}>${o[1]}</option>`).join("")}</select></label><button class="btn ghost" id="push-test">Send me a test</button>`; }
+  else if (Notification.permission === "granted") { txt = "Notifications are on for this device."; btn = `<button class="btn ghost" id="push-test">Send me a test</button>`; }
   else { txt = "Get a ping for new tasks, " + (seesBD() ? "BD follow-ups, " : "") + "your morning summary and things due tomorrow."; btn = `<button class="btn" id="push-on">Turn on notifications</button>`; }
   return `<div class="push-card" id="push-card"><span>🔔 ${txt}</span>${btn}</div>`;
 }
@@ -1043,7 +1043,7 @@ function calView(){
   }).join("");
   const rem = D.remind == null ? 15 : D.remind;
   return `<details class="pj cal" id="cal" ${store.get("mt-cal") === "1" ? "open" : ""}><summary>Calendar <span>${T.length} due in the next 7 days${timed ? " · " + timed + " timed" : ""}</span></summary>
-    <p class="cal-note">Give a to-do a time and you'll get a reminder ${rem ? rem + " minutes before" : "(reminders are off)"}. Change that under the notifications card.</p>${dayRows}</details>`;
+    <p class="cal-note">Give a to-do a time and you'll get a ping on your phone when it's due.</p>${dayRows}</details>`;
 }
 document.addEventListener("toggle", e => { if (e.target && e.target.id === "cal") store.set("mt-cal", e.target.open ? "1" : null); }, true);
 document.addEventListener("click", e => {
