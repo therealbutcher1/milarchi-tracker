@@ -1,0 +1,1 @@
+{"srv": [], "cli": [["  return [...new Set(n.map(String))].filter(k => k && !x.owners.includes(k)).sort();", "  const own = n => x.owners.length === 1 && x.owners[0] === n;\n  return [...new Set(n.concat(x.owners.length > 1 ? x.owners : []).map(String))].filter(k => k && !own(k)).sort();"]]}
