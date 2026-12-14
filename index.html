@@ -274,6 +274,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .tl-bar{height:8px;border-radius:4px;background:var(--soft,#f3f3f6);margin-bottom:3px}.tl-bar i{display:block;height:8px;border-radius:4px}.tl-bar i.over{background:#e24b4a}.tl-bar i.str{background:#e8601e}.tl-bar i.ok{background:#2fd18b}.tl-bar i.room{background:#3b82f6}
 .tl-tag{justify-self:end;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px}.tl-tag.over{background:#fdecec;color:#a32d2d}.tl-tag.str{background:#fdf0e7;color:#993c1d}.tl-tag.ok{background:#e6f8ef;color:#0f6e56}.tl-tag.room{background:#e8f0fd;color:#185fa5}.tl-note{font-size:11.5px;color:var(--mut,#8a90b4);margin:4px 0 12px}
 .tk-sz-sel{max-width:150px}.tk-auto{font-size:11px;color:var(--mut,#8a90b4)}
+.tk-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 18px}.tk-badge{border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center;background:var(--soft,#f3f3f6)}.tk-badge b{display:block;font:400 30px/1.1 "Archivo Black",Arial Black,sans-serif}.tk-badge span{display:block;margin-top:4px;font-size:12px;color:var(--mute);font-weight:600}.tk-badge.hot b{color:var(--org)}.tk-badge.fl b{color:var(--mag)}@media(max-width:640px){.tk-badges{grid-template-columns:repeat(2,1fr);gap:8px}.tk-badge{padding:12px 8px}.tk-badge b{font-size:26px}}.tk-bydate{margin-left:auto;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}.tk-bydate:hover{border-color:var(--ink)}
 .tk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}.tk-chips span{padding:6px 12px;border-radius:999px;background:var(--soft,#f3f3f6);font-size:13px}.tk-chips b{font-weight:800}.tk-chips .fl b{color:var(--org)}
 .tk-short>.tk-card:nth-child(n+9){display:none}.tk-showall{margin:8px 0 4px;font-size:13px;min-height:36px}
 .pj{margin-top:18px;border-top:1px solid var(--line)}.pj>summary{cursor:pointer;list-style:none;padding:14px 0;font:800 20px Nunito,system-ui,sans-serif}.pj>summary::-webkit-details-marker{display:none}.pj>summary span{font-size:13px;font-weight:600;color:var(--mut,#8a90b4);margin-left:8px}.pj>summary::after{content:" ▾";font-size:14px;opacity:.6}.pj[open]>summary::after{content:" ▴"}
@@ -352,6 +353,29 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .pr-recent{margin-top:28px}.pr-recent h3{font:800 16px Nunito,system-ui,sans-serif;margin:0 0 8px}
 .pr-r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font:600 13px Nunito,system-ui,sans-serif}.pr-r small{display:block;color:var(--mut,#8a90b4);font-size:12px}.pr-r>span:last-child{text-align:right;flex:0 0 auto}
 @media(max-width:560px){.pr-opts{grid-template-columns:1fr}.pr-cost{flex-direction:column;align-items:stretch}.pr-tot{text-align:left}}
+.x-band{border-top:1px solid var(--line)}.x-h{font:400 20px "Archivo Black",sans-serif;margin:34px 0 4px;display:flex;align-items:center;gap:10px}.x-h span{font:800 13px Nunito,system-ui,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.x-sec{border:1px solid var(--line);border-radius:16px;margin-top:12px;background:var(--bg)}.x-sec>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:14px 18px}.x-sec>summary::-webkit-details-marker{display:none}.x-st{font:400 18px "Archivo Black",Arial Black,sans-serif;display:flex;align-items:center;gap:8px}.x-st:before{content:"\203A";display:inline-block;font:700 22px Nunito,system-ui,sans-serif;transition:transform .15s;color:var(--mute)}.x-sec[open]>summary .x-st:before{transform:rotate(90deg)}.x-cnt{font:700 12px Nunito,system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;padding:1px 8px}.x-sx{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.x-sx span{white-space:nowrap}.x-sb{padding:0 18px 18px}.x-top{margin-top:30px;border-width:2px}.x-top>summary .x-st{font-size:22px}.x-sec .x-sec{margin-top:10px}.x-sec .x-strip{margin-top:6px}
+.x-cos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.x-co{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;min-height:64px}.x-co:hover{border-color:var(--ink)}.x-co.on{border:2px solid var(--ink);background:var(--soft)}.x-co img{height:24px;width:auto;max-width:90px}.x-co b{display:block;font-size:15px}.x-co small{color:var(--mute);font-size:12px}.x-co i{font-style:normal;color:#c0262d;font-weight:700}.x-coh{margin-top:26px}
+@media(max-width:640px){.x-cos{grid-template-columns:1fr}.x-co{min-height:52px}}
+.x-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.x-org{border:1px solid var(--line);border-radius:18px;padding:14px 16px}.x-org h3{margin:0 0 10px;font:800 15px Nunito,system-ui,sans-serif}
+.x-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.x-kv small{font:700 12px Nunito,system-ui,sans-serif;color:var(--mut,#8a90b4)}.x-kv>div{text-align:right;display:flex;flex-direction:column;font:800 15px Nunito,system-ui,sans-serif}.x-kv.ov>div{color:#c0262d}.xz{color:var(--mut,#8a90b4);font-weight:600}
+.x-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.x-filters select,.x-filters input{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:600 13px Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink)}.x-filters input{min-width:min(420px,100%)}
+.x-chips{display:flex;flex-wrap:wrap;gap:6px}.x-chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:700 12px Nunito,system-ui,sans-serif;cursor:pointer}.x-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.x-scroll{border:1px solid var(--line);border-radius:14px}.x-tab{border-collapse:collapse;width:100%;font:600 12.5px Nunito,system-ui,sans-serif;white-space:nowrap}.x-tab th{text-align:left;font-weight:800;padding:9px 10px;background:var(--soft);position:sticky;top:0}.x-tab td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.x-tab td.x-ref{white-space:normal;min-width:220px;max-width:320px}.x-n{text-align:right;font-variant-numeric:tabular-nums}.x-red td{background:#fdeeee}.x-red td:first-child{box-shadow:inset 3px 0 #c0262d}.x-late{display:block;color:#c0262d;font-weight:800}
+.x-flag{display:inline-block;background:#fff1d6;color:#8a5a00;border:1px solid #f0cf86;border-radius:999px;padding:1px 8px;font:800 11.5px Nunito,system-ui,sans-serif}
+.x-m{border-radius:999px;padding:1px 8px;font:800 11.5px Nunito,system-ui,sans-serif;background:var(--soft);border:1px solid var(--line)}.x-m-confirmed{background:#e8f6ee;border-color:#a7dcbc;color:#1d6b3f}.x-m-group{background:#eef0ff;border-color:#c5cbf5}.x-m-retainer{background:#f6ecff;border-color:#dcc2f5}
+.x-rets{display:flex;flex-direction:column;gap:8px;margin-top:10px}.x-ret{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:600 13px Nunito,system-ui,sans-serif}.x-ret small{display:block;color:var(--mut,#8a90b4);font-size:12px}.x-ret .x-n{display:flex;flex-direction:column}.x-owe{color:#c0262d;font-weight:800}
+.xm-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.xm-gap{border:1px solid var(--line);border-radius:16px;padding:0 14px}.xm-gap.dup{border-color:#f0cf86}.xm-gap summary{cursor:pointer;padding:12px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font:600 13px Nunito,system-ui,sans-serif}.xm-gap summary b{font:800 14px Nunito,system-ui,sans-serif}.xm-gap summary small{color:var(--mut,#8a90b4);width:100%}
+.xm-id{font:800 11px Nunito,system-ui,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}.xm-note{margin:0 0 10px;font:600 12.5px Nunito,system-ui,sans-serif;color:var(--mut,#8a90b4);background:var(--soft);border-radius:12px;padding:10px 12px}
+.xm-row{display:grid;grid-template-columns:minmax(150px,1fr) 130px minmax(280px,2fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font:600 13px Nunito,system-ui,sans-serif}.xm-row.done{opacity:.65}.xm-inv small,.xm-row .x-n small{display:block;color:var(--mut,#8a90b4);font-size:12px}.xm-row .x-n{display:flex;flex-direction:column}
+.xm-do,.xm-all,.xm-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xm-all{background:#fdf0fd;border-radius:12px;padding:10px;margin-bottom:6px;font:700 12.5px Nunito,system-ui,sans-serif}.xm-acts{padding:12px 0}
+.xm-pick{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font:700 13px Nunito,system-ui,sans-serif;width:120px;background:var(--bg);color:var(--ink)}.xm-do .btn,.xm-all .btn,.xm-acts .btn{padding:7px 12px;font-size:12.5px}.xm-go{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xm-warn{border-color:#e0a63a;color:#8a5a00}.xm-ok{color:#1d6b3f;font:800 13px Nunito,system-ui,sans-serif}
+.pb-box>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.pb-box>summary::-webkit-details-marker{display:none}.pb-box>summary h3{margin:0}.pb-box>summary h3:before{content:"\203A  ";color:var(--mute)}.pb-box[open]>summary{margin-bottom:8px}.pb-sum{color:var(--mute);font-size:13px}.x-auto{border:1px dashed var(--line);border-radius:10px;padding:9px 12px;font-size:14px;min-height:44px;display:flex;flex-direction:column;justify-content:center}.x-auto small{color:var(--mute);font-size:11px}
+.pb-box{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:16px 0}.pb-box h3{margin:0 0 8px;font:800 15px Nunito,system-ui,sans-serif}.pb-box h3 small{font-weight:600;color:var(--mut,#8a90b4)}.pb-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pb-kv>div{display:flex;flex-direction:column;font:800 14px Nunito,system-ui,sans-serif}.pb-kv small{font:700 11.5px Nunito,system-ui,sans-serif;color:var(--mut,#8a90b4)}.pb-kv .ov{color:#c0262d}
+.pb-list{margin-top:10px}.pb-list>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font:600 12.5px Nunito,system-ui,sans-serif}.pb-list small{display:block;color:var(--mut,#8a90b4);font-size:11.5px}.pb-list .x-n{display:flex;flex-direction:column;flex:0 0 auto}.pb-list .x-red{color:#c0262d}
+.jt-arch{font:600 12px Nunito,system-ui,sans-serif;color:var(--mut,#8a90b4);margin:6px 0 0}.agt.ws{background:var(--blue,#3a4bd0);color:#fff}.wk-sum{border-left:3px solid var(--blue,#3a4bd0);padding-left:10px}
+@media(max-width:760px){.x-strip{grid-template-columns:1fr}.xm-row{grid-template-columns:1fr auto}.xm-row>.xm-do,.xm-row>.xm-ok{grid-column:1/-1}.x-ret{grid-template-columns:1fr}.x-ret .x-n{text-align:left}.pb-kv{grid-template-columns:1fr 1fr}}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
 .push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -715,7 +739,7 @@ function flags(p){
   if (p.priority === "High" && !p.update && !p.tasks) f.push(["quiet","No update"]);
   const lu = days(p.last_update); if (lu !== null && lu < -30 && active(p)) f.push(["stale",`Updated ${-lu}d ago`]);
   if (lu === null && active(p) && p.priority === "High") f.push(["stale","Never dated"]);
-  if (canBill(p) && (p.money || p.billing || p.action)) f.push(["bill","Billing"]);
+  if (canBill(p) && billTodo(p)) f.push(["bill","Billing"]);
   return f;
 }
 const urgent = p => active(p) && flags(p).some(f => f[0] !== "bill");
@@ -761,7 +785,7 @@ document.addEventListener("click", e => {
 });
 function overview(){
   const P = D.projects, A = P.filter(active), U = P.filter(urgent).sort(rank);
-  const bill = P.filter(p => p.money || p.billing || p.action);
+  const bill = P.filter(billTodo);
   const k = [[A.length,"Active projects"],[A.filter(p=>p.priority==="High").length,"High priority","hot"],[A.filter(p=>/site/i.test(p.status||"")||(p.stage||"").startsWith("Stage 5")).length,"On site / construction"],[U.length,"Need attention","hot"],[P.filter(p=>p.priority==="On Ice").length,"On ice"]];
   if (seesBilling()) k.push([bill.filter(canBill).length,"Billing to action","warn"]);
   const keys = ["active","high","site","attn","ice","bill"];
@@ -909,11 +933,12 @@ function statsStrip(){
   const doneWk = allTasks().filter(x => x.owners.includes(me) && x.st === "Done" && x.doneOn >= ws).length;
   const flagged = D.projects.filter(p => people(p).includes(me) && urgent(p)).length;
   const streak = (P.streak||{})[me] || 0;
-  return `<div id="tk-stats"><div class="tk-chips">
-    <span>${streak ? "🔥 " : ""}<b>${streak}</b> week streak</span>
-    <span><b id="tk-pts">${pts}</b> pts this week</span>
-    <span><b>${doneWk}</b> done this week</span>
-    ${flagged ? `<span class="fl"><b>${flagged}</b> flag${flagged === 1 ? "" : "s"} on your jobs</span>` : ""}</div>${pushCard()}</div>`;
+  const badge = (n, l, cls, id) => `<div class="tk-badge${cls ? " " + cls : ""}"><b${id ? ` id="${id}"` : ""}>${n}</b><span>${l}</span></div>`;
+  return `<div id="tk-stats"><div class="tk-badges">
+    ${badge((streak ? "🔥" : "") + streak, "week streak", streak ? "hot" : "")}
+    ${badge(pts, "pts this week", "", "tk-pts")}
+    ${badge(doneWk, "done this week")}
+    ${badge(flagged, "flag" + (flagged === 1 ? "" : "s") + " on your jobs", flagged ? "fl" : "")}</div>${pushCard()}</div>`;
 }
 /* Push notifications: only in the installed app (GitHub address), test people only for now */
 const PUSH_TEST = ["Butcher"];
@@ -972,7 +997,8 @@ function reassignNames(x){
   const p = x.pid ? D.projects.find(q => q.id === x.pid) : null;
   let n = assignNames().concat(p && people(p).includes(me) ? jobAssignees(p) : []);
   if (real()) n.push(viewAs ? me : real());
-  return [...new Set(n.map(String))].filter(k => k && !x.owners.includes(k)).sort();
+  const own = n => x.owners.length === 1 && x.owners[0] === n;
+  return [...new Set(n.concat(x.owners.length > 1 ? x.owners : []).map(String))].filter(k => k && !own(k)).sort();
 }
 function tkCard(x, drag){
   const prop = x.st === "Proposed", late = x.d !== null && x.d < 0, isOpen = TK.open.has(x.id), can = canTouchT(x);
@@ -1004,7 +1030,9 @@ function tkCard(x, drag){
 }
 
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#tk-showall")){ TK.all = !TK.all; refreshMine(); } });
+document.addEventListener("click", e => { if (!(e.target.closest && e.target.closest("#tk-bydate"))) return; (D.orders = D.orders || {})[me] = []; saveLocal(); if (real()) bg("saveTaskOrder", [[], AS()]); refreshMine(); toast("Sorted by date"); });
 document.addEventListener("toggle", e => { if (e.target && e.target.id === "pj") store.set("mt-pj", e.target.open ? "1" : null); }, true);
+const BYDATE = `<button class="tk-bydate" id="tk-bydate" title="Put these to-dos back in date order">Sort by date</button>`;
 function tasksPanel(){
   const T = allTasks(), mineT = T.filter(x => x.owners.includes(me));
   const open = myOrder(mineT.filter(x => x.st === "Proposed" || x.st === "Open").sort(tSort));
@@ -1013,7 +1041,7 @@ function tasksPanel(){
   const assign = assignNames();
   const projOpts = D.projects.filter(active).map(p => `<option value="${esc(p.id+" · "+p.name)}">`).join("");
   return `<section class="tk-wrap" id="tk-wrap">
-    <div class="tk-head"><h2>To do</h2><span class="tk-count">${open.length} open</span></div>
+    <div class="tk-head"><h2>To do</h2><span class="tk-count">${open.length} open</span>${open.length > 1 && (((D.orders||{})[me])||[]).length ? BYDATE : ""}</div>
     <div class="tk-legend"><span><i style="background:#c0262d"></i>Overdue</span><span><i style="background:#e8a21e"></i>Proposed by the agent</span><span><i style="background:#2f6fd6"></i>Open</span>${allTasks().some(x => /^BD-/.test(x.pid||"") && x.owners.includes(me) && (x.st==="Open"||x.st==="Proposed")) ? `<span><i style="background:#d232cf"></i>New work follow-up</span>` : ""}</div>
     ${real()?`<div class="tk-add${TK.addOpen?" open":""}" id="tk-add">
       <div class="tk-add-line"><span class="tk-plus">+</span><input id="ta-text" placeholder="Add a to-do…" autocomplete="off" maxlength="120"></div>
@@ -1170,6 +1198,7 @@ function setStatus(x, status, el){
     const T = allTasks(), keys = [...s.list.children].map(c => c.dataset && c.dataset.tid).filter(id => id && !/^TK-new/.test(id)).map(id => { const x = T.find(t => t.id === id); return x ? id + "|" + tBand(x) : null; }).filter(Boolean);
     (D.orders = D.orders || {})[me] = keys;
     saveLocal(); bg("saveTaskOrder", [keys, AS()]);
+    const hd = document.querySelector("#tk-wrap .tk-head"); if (hd && !document.getElementById("tk-bydate")) hd.insertAdjacentHTML("beforeend", BYDATE);
   }
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
 })();
@@ -1307,15 +1336,15 @@ function signin(){
 }
 function detail(p){
   const rows = [["Team",`${p.team}${p.group?" · "+p.group:""}`],["Priority",p.priority],["Progress",p.progress!=null?Math.round(p.progress*100)+"%":""],["Drafter",p.drafter],["Overseer",p.overseer],["Stage",p.stage],["Status",p.status],["Weekly update",p.update],["Weekly tasks",p.tasks],["Deadlines / meetings",p.deadlines],["Holds / delays",p.holds],["Next deadline",dmy(p.next_deadline,true)],["Last updated",dmy(p.last_update,true)],["Notes",p.notes]];
-  if (canBill(p)) rows.push(["Billing milestone",p.billing],["Billing status",p.billing_status],["Billing action",p.action],["Invoice due",p.money?"Yes":""]);
+  if (canBill(p)) rows.push(["Billing milestone",p.billing],["Billing status",p.billing_status],["Billing action" + (p.xb && p.xb.action ? " · from Xero" : ""),p.action],["Invoice due" + (p.xb && p.xb.quotes ? " · from Xero" : ""),p.money?"Yes" + (p.xb && p.xb.due.length ? " · " + p.xb.due.join(", ") : ""):""],["Owed · from Xero",p.xb && p.xb.owed ? p.xb.owed + " unpaid invoice" + (p.xb.owed === 1 ? "" : "s") + (p.xb.late ? " · " + p.xb.late + "d late" : "") : ""],["Old typed action",p.action_hand && p.action_hand !== p.action ? p.action_hand : ""]);
   const h = (p.history||[]).slice().reverse().filter(x=>!/^no work done/i.test(x.text)).slice(0,8);
   const can = canEdit(p);
   $("#dlg").innerHTML = `<div class="dlg"><div style="display:flex;justify-content:space-between;gap:12px"><div><h2>${esc(p.name)}</h2><p class="sub" style="margin:6px 0 0">${esc(p.team)} tab, row ${p.row} · ${esc(p.id||"")}</p></div><div style="display:flex;gap:8px">${can?`<button class="btn" id="ed" style="background:var(--ink);color:var(--bg)">Update</button>`:""}${canManage(p)?`<button class="btn bd-del" id="rm" title="Remove from the tracker">Remove</button>`:""}<button class="btn" id="x">Close</button></div></div>
    <div style="margin-top:12px">${tags(p)}</div>${!(D.me&&D.me.name)?`<p class="note" style="margin-top:12px">View only: your Google email (${esc(D.me&&D.me.email||"unknown")}) isn't on the People tab yet. Ask Matthew to add it.</p>`:""}
    ${projectActions(p)}
-   ${p.id ? `<h3 class="jt-h">Tasks on this job</h3><div class="jt" id="jt" data-pid="${esc(p.id)}">${jobTasks(p)}</div>${real() ? `<div class="jt-add"><input id="jt-text" maxlength="120" placeholder="Add a task for this job…" autocomplete="off"><select id="jt-who" title="Assign to">${jobAssignees(p).map(n => `<option ${n === jobDefault(p) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><input id="jt-due" type="date"><button class="btn" id="jt-b">Add</button></div>` : ""}` : ""}
-   <dl>${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
-   ${h.length?`<h3>Weekly log</h3><div class="hist">${h.map(x=>`<div${x.agent?' class="by-agent"':""}><b>${esc(dmy(x.week,true))}${x.agent?'<span class="agt">Agent</span>':""}</b>${esc(x.text)}</div>`).join("")}</div>`:""}</div>`;
+   ${p.id ? `<h3 class="jt-h">Tasks on this job</h3><div class="jt" id="jt" data-pid="${esc(p.id)}">${jobTasks(p)}</div>${D.archDone && D.archDone[p.id] ? `<div class="jt-arch">+${D.archDone[p.id]} older done task${D.archDone[p.id] === 1 ? "" : "s"} in the archive</div>` : ""}${real() ? `<div class="jt-add"><input id="jt-text" maxlength="120" placeholder="Add a task for this job…" autocomplete="off"><select id="jt-who" title="Assign to">${jobAssignees(p).map(n => `<option ${n === jobDefault(p) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><input id="jt-due" type="date"><button class="btn" id="jt-b">Add</button></div>` : ""}` : ""}
+   ${projBill(p)}<dl>${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
+   ${h.length?`<h3>Weekly log</h3><div class="hist">${h.map(x=>{ const ws = xWs(x.text); return `<div class="${x.agent?"by-agent":""}${ws?" wk-sum":""}"><b>${esc(dmy(x.week,true))}${ws?'<span class="agt ws">Week summary</span>':x.agent?'<span class="agt">Agent</span>':""}</b>${esc(ws ? xWsStrip(x.text) : x.text)}</div>`; }).join("")}</div>`:""}</div>`;
   $("#dlg").showModal(); $("#x").onclick = () => $("#dlg").close();
   wireProjectActions(p);
   wireJobTasks(p);
@@ -1352,7 +1381,7 @@ function editForm(p){
    <div class="row3"><label>Drafter${sel("f-drafter",D.people||[],p.drafter||"")}</label><label>Overseer${sel("f-overseer",D.people||[],p.overseer||"")}</label>${canManage(p)?`<label>Team${sel("f-team",D.teams.map(t=>t.team),p.team)}</label>`:"<span></span>"}</div>
    <label>Deadlines / meetings<textarea id="f-deadlines" rows="2">${esc(p.deadlines||"")}</textarea></label>
    <label>Holds / delays<textarea id="f-holds" rows="2">${esc(p.holds||"")}</textarea></label>
-   ${canBill(p)?`<h3 style="margin-top:8px">Billing</h3><div class="row3"><label>Billing milestone<input id="f-billing" value="${esc(p.billing||"")}" style="${IN}"></label><label>Billing status<input id="f-billing_status" value="${esc(p.billing_status||"")}" style="${IN}"></label><label>Invoice due<select id="f-money"><option value="">No</option><option value="TRUE" ${p.money?"selected":""}>Yes</option></select></label></div><label>Billing action<textarea id="f-action" rows="2">${esc(p.action||"")}</textarea></label>`:""}
+   ${canBill(p)?`<h3 style="margin-top:8px">Billing</h3><div class="row3"><label>Billing milestone<input id="f-billing" value="${esc(p.billing||"")}" style="${IN}"></label><label>Billing status<select id="f-billing_status">${["", ...BILL_STATS, ...(p.billing_status && !BILL_STATS.includes(p.billing_status) ? [p.billing_status] : [])].map(o => `<option value="${esc(o)}" ${(p.billing_status||"") === o ? "selected" : ""}>${o ? esc(o) + (BILL_STATS.includes(o) ? "" : " (old)") : "—"}</option>`).join("")}</select></label>${p.xb && p.xb.quotes ? `<label>Invoice due<div class="x-auto">${p.money ? "Yes · " + esc(p.xb.due.join(", ")) : "No"}<small>from Xero</small></div></label>` : `<label>Invoice due<select id="f-money"><option value="">No</option><option value="TRUE" ${p.money?"selected":""}>Yes</option></select></label>`}</div>${p.xb && p.xb.action ? `<label>Billing action<div class="x-auto">${esc(p.action)}<small>from Xero</small></div></label>` : `<label>Billing action<textarea id="f-action" rows="2">${esc(p.action||"")}</textarea></label>`}`:""}
   </div>
   <p id="msg" class="sub" role="status"></p>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="cx">Cancel</button><button class="btn" id="sv" style="background:var(--mag);color:#fff;border-color:var(--mag)">Save</button></div></form>`;
@@ -1360,7 +1389,7 @@ function editForm(p){
   $("#ef").onsubmit = e => {
     e.preventDefault();
     const ch = {};
-    ["update","tasks","progress","next_deadline","priority","stage","status","drafter","overseer","deadlines","holds"].concat(canBill(p)?["billing","billing_status","action","money"]:[]).forEach(k => {
+    ["update","tasks","progress","next_deadline","priority","stage","status","drafter","overseer","deadlines","holds"].concat(canBill(p)?["billing","billing_status"].concat(p.xb && p.xb.action ? [] : ["action"], p.xb && p.xb.quotes ? [] : ["money"]):[]).forEach(k => {
       const v = $("#f-"+k).value, old = k==="progress" ? (p.progress!=null?String(Math.round(p.progress*100)):"") : k==="money" ? (p.money?"TRUE":"") : String(p[k]||"").slice(0, k==="next_deadline"?10:undefined);
       if (v !== old) ch[k] = v;
     });
@@ -1374,13 +1403,149 @@ function editForm(p){
   };
 }
 const IN = "font:16px Nunito,system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;width:100%;min-height:44px";
-function billing(){
+/* ---------- From Xero (directors + admin only) ---------- */
+const seesXero = () => !!D.xero && ["Director","Admin"].includes(ROLE()) && ["Director","Admin"].includes(MEB().role);
+const XV = {org: store.get("mt-xorg") || "MILarchi", client: "", match: "", q: "", open: {}};
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("x-sec")) XV.open[d.dataset.sec] = d.open; }, true);
+const XLOGO = o => o === "Milk Studios" ? MILK : o === "Three Sixteen Holdings" ? S316 : MIL;
+const XSHORT = {"MILarchi": "MILarchi", "Milk Studios": "MILK", "Three Sixteen Holdings": "Three Sixteen"};
+const XORGS = ["MILarchi","Three Sixteen Holdings","Milk Studios"];
+const XDONE = ["Confirmed","Retainer","None – checked","None - checked"];
+const xUnpaid = b => b.owed > 0 && !/^paid$/i.test(b.status);
+const xLate = b => xUnpaid(b) && b.due ? Math.max(0, -(days(b.due) || 0)) : 0;
+const X_CUR = new RegExp("^\\S+ "), X_PID = new RegExp("([A-Za-z]{2,3}-\\d{2,4})"), WS_RE = new RegExp("^\\s*week summary:\\s*", "i");
+const xWs = s => WS_RE.test(String(s || "")), xWsStrip = s => String(s || "").replace(WS_RE, "");
+const xMoney = (cur, n, dp) => { const s = (Number(n)||0).toFixed(dp == null ? 2 : dp).split("."); return (cur === "ZAR" ? "R " : cur + " ") + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (s[1] ? "." + s[1] : ""); };
+const xSum = (L, f) => { const by = {}; L.forEach(b => { by[b.cur] = (by[b.cur]||0) + f(b); }); return by; };
+const xSumTxt = (by, dp) => { const k = Object.keys(by).filter(c => by[c]).sort((a,b) => a === "ZAR" ? -1 : b === "ZAR" ? 1 : a.localeCompare(b)); return k.length ? k.map(c => `<span>${xMoney(c, by[c], dp)}</span>`).join("") : `<span class="xz">Nothing</span>`; };
+const xMatchKey = m => /^none/i.test(m) ? "None" : m;
+function xRow(b){
+  const late = xLate(b), red = late > 7;
+  return `<tr class="${red ? "x-red" : ""}"><td><b>${esc(b.no)}</b></td><td>${esc(b.org)}</td><td>${esc(b.contact)}</td><td class="x-ref">${esc(b.ref)}</td><td>${esc(b.pid)}</td><td><span class="x-m x-m-${esc(xMatchKey(b.match)).toLowerCase()}">${esc(b.match || "–")}</span></td><td>${dmy(b.date, true)}</td><td>${dmy(b.due, true)}${late ? `<small class="x-late">${late}d late</small>` : ""}</td><td>${esc(b.cur)}</td><td class="x-n">${xMoney(b.cur, b.total).replace(X_CUR, "")}</td><td class="x-n"><b>${b.owed ? xMoney(b.cur, b.owed).replace(X_CUR, "") : "0.00"}</b></td><td>${esc(b.status)}</td><td>${dmy(b.paid, true)}</td><td>${b.flag ? `<span class="x-flag">⚠ ${esc(b.flag)}</span>` : ""}</td><td>${dmy(b.checked, true)}</td></tr>`;
+}
+const X_HEAD = `<thead><tr><th>Invoice No</th><th>Org</th><th>Contact</th><th>Reference</th><th>Project ID</th><th>Match</th><th>Invoice Date</th><th>Due</th><th>Currency</th><th>Total (excl. VAT)</th><th>Amount Due</th><th>Status</th><th>Paid On</th><th>Flag</th><th>Last Checked</th></tr></thead>`;
+const xTable = L => L.length ? `<div class="scroll x-scroll"><table class="x-tab">${X_HEAD}<tbody>${L.map(xRow).join("")}</tbody></table></div>` : `<p class="sub">Nothing here.</p>`;
+function xeroView(){ return `<section class="band x-band"><div class="wrap" id="xero-root">${xeroInner()}</div></section>`; }
+function xPaint(){ const el = document.getElementById("xero-root"); if (el) el.innerHTML = xeroInner(); }
+function xeroInner(){
+  if (!XORGS.includes(XV.org)) XV.org = "MILarchi";
+  const ALL = D.xero.bills || [], B = ALL.filter(b => b.org === XV.org), client = B.filter(b => b.match !== "Group"), unpaid = client.filter(xUnpaid);
+  const checked = ALL.map(b => b.checked).filter(Boolean).sort().pop();
+  const gapsOf = o => (D.xero.gaps || []).filter(g => !g.done && g.org === o);
+  const O = unpaid.filter(b => xLate(b) > 0), G = B.filter(b => b.match === "Group"), GU = G.filter(xUnpaid), flagged = B.filter(b => b.flag).length;
+  const strip = `<div class="x-strip x-one"><div class="x-org"><div class="x-kv"><small>Outstanding · ${unpaid.length}</small><div>${xSumTxt(xSum(unpaid, b => b.owed), 0)}</div></div></div><div class="x-org"><div class="x-kv ov"><small>Overdue · ${O.length}</small><div>${xSumTxt(xSum(O, b => b.owed), 0)}</div></div></div><div class="x-org"><div class="x-kv"><small>Owed within the group · ${GU.length}</small><div>${xSumTxt(xSum(GU, b => b.owed), 0)}</div></div></div></div>`;
+  let L = (XV.match === "Group" ? G : client).filter(xUnpaid)
+    .filter(b => (!XV.client || b.contact === XV.client) && (!XV.match || xMatchKey(b.match) === XV.match));
+  L.sort((a, b) => xLate(b) - xLate(a) || String(a.due).localeCompare(String(b.due)));
+  const clients = [...new Set(unpaid.map(b => b.contact))].sort((a,b) => a.localeCompare(b));
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(l)}</option>`;
+  const filters = `<div class="x-filters"><select data-xv="client">${opt("", "All clients", XV.client)}${clients.map(c => opt(c, c, XV.client)).join("")}</select><div class="x-chips">${["","Confident","Likely","Retainer","Group","None","Confirmed"].map(m => `<button class="${XV.match === m ? "on" : ""}" data-xvm="${m}">${m || "All matches"}</button>`).join("")}</div></div>`;
+  const R = B.filter(b => b.match === "Retainer"), byC = {}; R.forEach(b => { (byC[b.contact] = byC[b.contact] || []).push(b); });
+  const ret = Object.keys(byC).sort().map(c => { const l = byC[c].sort((a,b) => String(b.date).localeCompare(String(a.date))), u = l.filter(xUnpaid);
+    return `<div class="x-ret"><div><b>${esc(c)}</b><small>${l.length} invoice${l.length === 1 ? "" : "s"} · last ${dmy(l[0].date, true)}</small></div><div class="x-n"><small>Invoiced</small>${xSumTxt(xSum(l, b => b.total), 0)}</div><div class="x-n${u.length ? " x-owe" : ""}"><small>Outstanding</small>${xSumTxt(xSum(u, b => b.owed), 0)}</div></div>`; }).join("");
+  const q = XV.q.trim().toLowerCase(), all = !q ? [] : B.filter(b => [b.no, b.contact, b.ref, b.pid, b.match, b.status, b.flag].join(" ").toLowerCase().includes(q)).slice(0, 80);
+  const sec = (k, title, n, extra, body) => `<details class="x-sec" data-sec="${k}" ${XV.open[k] ? "open" : ""}><summary><span class="x-st">${title}${n != null ? ` <span class="x-cnt">${n}</span>` : ""}</span>${extra ? `<span class="x-sx">${extra}</span>` : ""}</summary><div class="x-sb">${body}</div></details>`;
+  const G2 = gapsOf(XV.org), OL = L.filter(b => xLate(b) > 0);
+  const inner = `<p class="sub">Read straight from Xero by the office agent${checked ? ", last checked " + dmy(checked, true) : ""}. Amounts in each currency are kept separate and never added together.</p>
+    ${strip}
+    ${sec("unpaid", "Unpaid invoices", L.length, OL.length ? `<b class="x-late">${OL.length} overdue</b>` : "", `<p class="sub">Overdue first. Red when more than 7 days late.${XV.match === "Group" ? "" : " Group invoices are listed separately below."}</p>${filters}${xTable(L)}`)}
+    ${sec("match", "Match invoices to projects", G2.length, G2.length ? G2.reduce((s, g) => s + g.inv.length, 0) + " invoices to check" : "All caught up", matchView(G2))}
+    ${sec("group", "Owed within the group", GU.length, GU.length ? xSumTxt(xSum(GU, b => b.owed), 0) : "", `<p class="sub">Invoices ${esc(XSHORT[XV.org])} sent to other MILarchi Group companies. Not client debt.</p>${xTable(GU)}`)}
+    ${sec("ret", "Retainers by client", Object.keys(byC).length, "", `<p class="sub">Retainer invoices aren't tied to one project, so they live here instead of on project panels.</p><div class="x-rets">${ret || `<p class="sub">No retainer invoices.</p>`}</div>`)}
+    ${sec("find", "Find an invoice", null, B.length + " invoices", `<div class="x-filters"><input type="search" id="xv-q" placeholder="Invoice no, client, reference, project ID…" value="${esc(XV.q)}"></div>${q ? xTable(all) : `<p class="sub">Search any ${esc(XSHORT[XV.org])} invoice from Xero.</p>`}`)}`;
+  const topSum = `${unpaid.length} unpaid${O.length ? ` · <b class="x-late">${O.length} overdue</b>` : ""}`;
+  return `<details class="x-sec x-top" data-sec="top" ${XV.open.top ? "open" : ""}><summary><span class="x-st">${esc(XV.org)} · from Xero${flagged ? ` <span class="x-flag">⚠ ${flagged} flagged</span>` : ""}</span><span class="x-sx">${topSum}</span></summary><div class="x-sb">${inner}</div></details>`;
+}
+/* Match invoices to projects: Index Gaps rows the agent couldn't settle. One gap can cover several invoices. */
+const XM = {pick: {}};
+function xBill(no, org){ return (D.xero.bills || []).find(b => b.no === no && b.org === org); }
+function matchView(only){
+  const G = only || (D.xero.gaps || []).filter(g => !g.done);
+  if (!G.length) return `<p class="sub">All caught up. Nothing for you to check.</p>`;
+  const n = G.reduce((s, g) => s + g.inv.length, 0);
+  const sorted = G.slice().sort((a, b) => (a.kind === "dup" ? 0 : 1) - (b.kind === "dup" ? 0 : 1) || a.id.localeCompare(b.id));
+  return `<p class="sub">${n} invoices the agent wasn't sure about. Confirm the project, mark it a retainer, or say it's not a project. A check closes once every invoice in it is done.</p>
+    <datalist id="xv-projects">${D.projects.filter(p => p.id).map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.team)}</option>`).join("")}</datalist>
+    <div class="xm-list">${sorted.map(xGap).join("")}</div>`;
+}
+function xGap(g){
+  const bills = g.inv.map(iv => xBill(iv.no, iv.org)).filter(Boolean), contact = (bills[0] || {}).contact || "";
+  const left = bills.filter(b => !XDONE.includes(b.match)).length;
+  const head = `<summary><span class="xm-id">${esc(g.id)}</span><b>${esc(contact)}</b><small>${esc(g.org)} · ${g.kind === "dup" ? "Possible duplicate" : bills.length + " invoice" + (bills.length === 1 ? "" : "s") + (left < bills.length ? " · " + left + " left" : "")}${g.suggest ? " · suggests " + esc(g.suggest) : ""}</small></summary>`;
+  const note = `<p class="xm-note">${esc(g.details)}</p>`;
+  if (g.kind === "dup") return `<details class="xm-gap dup" data-gap="${esc(g.id)}">${head}${note}<div class="xm-rows">${bills.map(b => `<div class="xm-row"><div class="xm-inv"><b>${esc(b.no)}</b><small>${dmy(b.date, true)} · ${esc(b.ref || "no reference")}</small></div><div class="x-n">${xMoney(b.cur, b.total)}<small>${esc(b.status)}${b.paid ? " " + dmy(b.paid, true) : ""}</small></div><div>${b.flag ? `<span class="x-flag">⚠ ${esc(b.flag)}</span>` : `<span class="xm-ok">Flag cleared</span>`}</div></div>`).join("")}</div>
+    <div class="xm-acts"><button class="btn" data-xd="not" data-gap="${esc(g.id)}">Not a duplicate</button><button class="btn xm-warn" data-xd="is" data-gap="${esc(g.id)}">Is a duplicate · task for Rogan</button></div></details>`;
+  const picker = (key, val) => `<input class="xm-pick" list="xv-projects" data-key="${esc(key)}" value="${esc(XM.pick[key] != null ? XM.pick[key] : val || "")}" placeholder="Project ID" autocomplete="off">`;
+  const rows = bills.map(b => { const k = g.id + "|" + b.no, done = XDONE.includes(b.match);
+    return `<div class="xm-row${done ? " done" : ""}"><div class="xm-inv"><b>${esc(b.no)}</b><small>${dmy(b.date, true)} · ${esc(b.ref || "no reference")}</small></div><div class="x-n">${xMoney(b.cur, b.total)}<small>${esc(b.status)}</small></div>
+      ${done ? `<div class="xm-ok">✓ ${esc(b.match)}${b.match === "Confirmed" && b.pid ? " → " + esc(b.pid) : ""}</div>` : `<div class="xm-do">${picker(k, b.pid || g.suggest)}<button class="btn xm-go" data-xa="confirm" data-gap="${esc(g.id)}" data-no="${esc(b.no)}">Confirm</button><button class="btn" data-xa="retainer" data-gap="${esc(g.id)}" data-no="${esc(b.no)}">Retainer</button><button class="btn" data-xa="none" data-gap="${esc(g.id)}" data-no="${esc(b.no)}">Not a project</button></div>`}</div>`; }).join("");
+  const all = left > 1 ? `<div class="xm-all"><span>Apply to all ${left} left:</span>${picker(g.id + "|*", g.suggest)}<button class="btn xm-go" data-xa="confirm" data-gap="${esc(g.id)}" data-no="*">Confirm all</button><button class="btn" data-xa="retainer" data-gap="${esc(g.id)}" data-no="*">All retainer</button><button class="btn" data-xa="none" data-gap="${esc(g.id)}" data-no="*">None are projects</button></div>` : "";
+  return `<details class="xm-gap" data-gap="${esc(g.id)}">${head}${note}${all}<div class="xm-rows">${rows}</div></details>`;
+}
+const xPid = v => { const m = X_PID.exec(String(v || "")); return m ? m[1].toUpperCase() : ""; };
+function xOpenGaps(){ return [...document.querySelectorAll(".xm-gap[open]")].map(d => d.dataset.gap); }
+function xRepaint(){ const open = xOpenGaps(), y = scrollY; xPaint(); open.forEach(id => { const d = document.querySelector('.xm-gap[data-gap="' + CSS.escape(id) + '"]'); if (d) d.open = true; }); scrollTo(0, y); }
+document.addEventListener("input", e => { if (e.target.classList && e.target.classList.contains("xm-pick")) XM.pick[e.target.dataset.key] = e.target.value; if (e.target.id === "xv-q"){ XV.q = e.target.value; clearTimeout(XV.t); XV.t = setTimeout(() => { xRepaint(); const i = document.getElementById("xv-q"); if (i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); } });
+document.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.xv; if (k){ XV[k] = e.target.value; xRepaint(); } });
+document.addEventListener("click", e => {
+  const co = e.target.closest && e.target.closest("[data-xorg]"); if (co){ XV.org = co.dataset.xorg; XV.client = ""; XV.q = ""; store.set("mt-xorg", XV.org); if (location.hash === "#billing"){ const y = scrollY; $("#view").innerHTML = billing(); scrollTo(0, y); } else xRepaint(); return; }
+  const m = e.target.closest && e.target.closest("[data-xvm]"); if (m){ XV.match = m.dataset.xvm; xRepaint(); return; }
+  const a = e.target.closest && e.target.closest("[data-xa]");
+  if (a){
+    const g = (D.xero.gaps || []).find(x => x.id === a.dataset.gap); if (!g) return;
+    const act = a.dataset.xa, all = a.dataset.no === "*";
+    const targets = g.inv.filter(iv => all ? !XDONE.includes((xBill(iv.no, iv.org) || {}).match) : iv.no === a.dataset.no);
+    const pid = act === "confirm" ? xPid(XM.pick[g.id + "|" + (all ? "*" : a.dataset.no)] != null ? XM.pick[g.id + "|" + (all ? "*" : a.dataset.no)] : (all ? g.suggest : ((xBill(targets[0].no, targets[0].org) || {}).pid || g.suggest))) : "";
+    if (act === "confirm" && !pid){ toast("Pick the project first"); return; }
+    const items = targets.map(iv => ({no: iv.no, org: iv.org, act, pid}));
+    items.forEach(it => { const b = xBill(it.no, it.org); if (!b) return; if (act === "confirm"){ b.pid = pid; b.match = "Confirmed"; } else if (act === "retainer") b.match = "Retainer"; else { b.pid = ""; b.match = "None – checked"; } });
+    const finished = g.inv.every(iv => XDONE.includes((xBill(iv.no, iv.org) || {}).match)); if (finished) g.done = true;
+    xRepaint(); saveLocal();
+    toast(items.length > 1 ? items.length + " invoices updated" : items[0].no + (act === "confirm" ? " → " + pid : act === "retainer" ? " is a retainer" : " isn't a project") + (finished ? " · " + g.id + " resolved" : ""));
+    bg("billMatch", [g.id, items]);
+    return;
+  }
+  const d = e.target.closest && e.target.closest("[data-xd]");
+  if (d){
+    const g = (D.xero.gaps || []).find(x => x.id === d.dataset.gap); if (!g) return;
+    if (d.dataset.xd === "not") g.inv.forEach(iv => { const b = xBill(iv.no, iv.org); if (b) b.flag = ""; });
+    g.done = true; xRepaint(); saveLocal();
+    toast(d.dataset.xd === "not" ? "Flags cleared · " + g.id + " resolved" : "Kept the flag · task sent to Rogan");
+    bg("billDup", [g.id, d.dataset.xd]);
+  }
+});
+/* Billing box on a project panel (directors + admin). Retainers stay off project panels. */
+function billTodo(p){ return !!(p.money || (p.xb && p.xb.owed) || p.billing_status === "Invoice needed"); }
+const BILL_STATS = ["Quote needs to be issued", "Quote issued", "Invoice needed", "Retainer"];
+const xOwedTag = p => p.xb && p.xb.owed ? `<span class="tag ${p.xb.late > 7 ? "t-late" : "t-bill"}">Owed${p.xb.late ? " · " + p.xb.late + "d late" : ""}</span>` : "";
+function projBill(p){
+  if (!seesXero() || !p.id) return "";
+  const L = (D.xero.bills || []).filter(b => b.pid === p.id && b.match !== "Retainer");
+  if (!L.length) return "";
+  const U = L.filter(xUnpaid), O = U.filter(b => xLate(b) > 0), last = L.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0, 5);
+  return `<details class="pb-box"><summary><h3>Billing <small>from Xero</small></h3><span class="pb-sum">${esc(p.action || "")}</span></summary><div class="pb-kv"><div><small>Invoiced to date</small>${xSumTxt(xSum(L, b => b.total), 0)}</div><div><small>Outstanding</small>${xSumTxt(xSum(U, b => b.owed), 0)}</div><div class="${O.length ? "ov" : ""}"><small>Overdue</small>${xSumTxt(xSum(O, b => b.owed), 0)}</div></div>
+    <div class="pb-list">${last.map(b => `<div class="${xLate(b) > 7 ? "x-red" : ""}"><span><b>${esc(b.no)}</b> ${dmy(b.date, true)}<small>${esc(b.ref || "")}</small></span><span class="x-n">${xMoney(b.cur, b.total, 0)}<small>${esc(b.status)}${b.match === "Group" ? " · group" : ""}${b.flag ? " · ⚠ " + esc(b.flag) : ""}</small></span></div>`).join("")}</div></details>`;
+}
+const projCo = p => { const tm = (D.teams || []).find(t => t.team === p.team), s = ((tm ? tm.company : "") + " " + (p.team || "")).toLowerCase(); return s.includes("milk") ? "Milk Studios" : (s.includes("sixteen") || s.includes("316")) ? "Three Sixteen Holdings" : "MILarchi"; };
+const billCos = () => seesXero() ? XORGS : XORGS.filter(o => D.projects.some(p => canBill(p) && projCo(p) === o));
+function billTabs(){
+  const cos = billCos(); if (!cos.includes(XV.org)) XV.org = cos[0] || "MILarchi";
+  if (cos.length < 2) return "";
+  const X = seesXero() ? (D.xero.bills || []) : [];
+  return `<div class="x-cos">${cos.map(o => { const due = D.projects.filter(p => canBill(p) && p.money && projCo(p) === o).length;
+    const U = X.filter(b => b.org === o && b.match !== "Group" && xUnpaid(b)), late = U.filter(b => xLate(b) > 7).length, chk = seesXero() ? (D.xero.gaps || []).filter(g => !g.done && g.org === o).length : 0;
+    const bits = [due + " invoice due"]; if (seesXero()){ bits.push(U.length + " unpaid" + (late ? ` · <i>${late} late</i>` : "")); if (chk) bits.push(chk + " to check"); }
+    return `<button class="x-co${XV.org === o ? " on" : ""}" data-xorg="${esc(o)}"><img class="logo" src="${XLOGO(o)}" alt="${o === "Three Sixteen Holdings" ? "Three Sixteen" : esc(o)}"><span><b>${esc(XSHORT[o])}</b><small>${bits.join(" · ")}</small></span></button>`; }).join("")}</div>`;
+}
+function billing(){ return billingOld() + (seesXero() ? xeroView() : ""); }
+function billingOld(){
   if (!seesBilling()) return `<section class="band"><div class="wrap"><h1>Billing</h1><p class="sub">Billing is for directors, admin and team leaders.</p></div></section>`;
-  const has = p => p.money || p.billing || p.action || p.billing_status;
-  const L = D.projects.filter(canBill).filter(p => has(p) || (F.flag ? false : active(p) && F.all)).filter(p => !F.q || [p.name,p.group,p.team,p.billing,p.action].join(" ").toLowerCase().includes(F.q.toLowerCase()));
-  const due = D.projects.filter(canBill).filter(p=>p.money).length;
-  const rows = L.sort((a,b)=>(b.money?1:0)-(a.money?1:0) || a.team.localeCompare(b.team)).map(p=>`<tr class="row" data-id="${p._id}" tabindex="0"><td class="name">${esc(p.name)}<div class="sub" style="font-weight:400">${esc(p.team)}${p.group?" · "+esc(p.group):""}</div></td><td>${priTag(p)}</td><td>${esc(p.stage||"")}</td><td class="wide">${esc(p.billing||"")}</td><td>${esc(p.billing_status||"")}</td><td class="wide">${esc(p.action||"")}</td><td>${p.money?`<span class="tag t-late">Invoice due</span>`:""}</td></tr>`).join("");
-  return `<section class="band"><div class="wrap">${dots}<h1>Billing</h1><p class="sub">${due} projects flagged invoice due · ${L.length} with billing info · open a project and click Update to change billing</p>
+  const has = p => billTodo(p) || p.billing || p.billing_status || (p.action && !(p.xb && p.xb.action));
+  const tabs = billTabs(), inCo = p => projCo(p) === XV.org;
+  const L = D.projects.filter(canBill).filter(inCo).filter(p => has(p) || (F.flag ? false : active(p) && F.all)).filter(p => !F.q || [p.name,p.group,p.team,p.billing,p.action].join(" ").toLowerCase().includes(F.q.toLowerCase()));
+  const due = D.projects.filter(canBill).filter(inCo).filter(p=>p.money).length;
+  const rows = L.sort((a,b)=>(b.money?1:0)-(a.money?1:0) || a.team.localeCompare(b.team)).map(p=>`<tr class="row" data-id="${p._id}" tabindex="0"><td class="name">${esc(p.name)}<div class="sub" style="font-weight:400">${esc(p.team)}${p.group?" · "+esc(p.group):""}</div></td><td>${priTag(p)}</td><td>${esc(p.stage||"")}</td><td class="wide">${esc(p.billing||"")}</td><td>${esc(p.billing_status||"")}</td><td class="wide">${esc(p.action||"")}</td><td>${p.money?`<span class="tag t-late">Invoice due</span>`:""}${xOwedTag(p)}</td></tr>`).join("");
+  return `<section class="band"><div class="wrap">${dots}<h1>Billing</h1>${tabs}<h2 class="x-h x-coh">${esc(XV.org)} · from the tracker</h2><p class="sub">${due} projects flagged invoice due · ${L.length} with billing info · open a project and click Update to change billing</p>
   <div class="toolbar"><input type="search" id="q" placeholder="Search billing" value="${esc(F.q)}" aria-label="Search"></div>
   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Priority</th><th>Stage</th><th>Billing milestone</th><th>Billing status</th><th>Billing action</th><th>Invoice</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">No billing info yet.</p>`}</div></section>`;
 }
@@ -1542,7 +1707,7 @@ function prCost(){
 const prR = n => "R " + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 function loadPdfJs(){
   if (window.pdfjsLib) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; res(); }; s.onerror = () => rej(new Error("Couldn't load the PDF reader")); document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https:\/\/cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"; s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = "https:\/\/cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; res(); }; s.onerror = () => rej(new Error("Couldn't load the PDF reader")); document.head.appendChild(s); });
 }
 async function prRead(file){
   PR.file = file; PR.pages = null; PR.err = ""; PR.last = null; prPaint();
