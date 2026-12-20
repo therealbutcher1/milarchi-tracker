@@ -376,6 +376,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .pb-list{margin-top:10px}.pb-list>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font:600 12.5px Nunito,system-ui,sans-serif}.pb-list small{display:block;color:var(--mut,#8a90b4);font-size:11.5px}.pb-list .x-n{display:flex;flex-direction:column;flex:0 0 auto}.pb-list .x-red{color:#c0262d}
 .jt-arch{font:600 12px Nunito,system-ui,sans-serif;color:var(--mut,#8a90b4);margin:6px 0 0}.agt.ws{background:var(--blue,#3a4bd0);color:#fff}.wk-sum{border-left:3px solid var(--blue,#3a4bd0);padding-left:10px}
 @media(max-width:760px){.x-strip{grid-template-columns:1fr}.xm-row{grid-template-columns:1fr auto}.xm-row>.xm-do,.xm-row>.xm-ok{grid-column:1/-1}.x-ret{grid-template-columns:1fr}.x-ret .x-n{text-align:left}.pb-kv{grid-template-columns:1fr 1fr}}
+body.hol #np,body.hol details.tl,body.hol #va,body.hol .tk-add{display:none!important}body.hol tr.row,body.hol [data-id]{cursor:default}.hol-band{padding-block:10px;background:#460B03;color:#F9F4EE;font-weight:700;font-size:14px}.hol-card{text-align:center;max-width:420px;margin:0 auto;padding:28px 26px}.hol-card h2{font-size:30px;margin:10px 0 12px}.hol-card p{margin:0 0 10px;line-height:1.5}.hol-dots{display:flex;gap:8px;justify-content:center}.hol-dots i{width:12px;height:12px;border-radius:50%;background:var(--mag)}.hol-dots i:nth-child(2){background:#3a3f8f}.hol-dots i:nth-child(3){background:var(--org)}.hol-sign{font-weight:700;margin-top:14px!important}.hol-ok{margin-top:8px;background:var(--ink);color:var(--bg);border:0}
 .push-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft,#f3f3f6);font:600 13px Nunito,system-ui,sans-serif}
 .push-card span{flex:1 1 260px}
 #q-pill{position:fixed;left:16px;bottom:16px;z-index:99;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:800 12px Nunito,system-ui,sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -787,11 +788,11 @@ function overview(){
   const P = D.projects, A = P.filter(active), U = P.filter(urgent).sort(rank);
   const bill = P.filter(billTodo);
   const k = [[A.length,"Active projects"],[A.filter(p=>p.priority==="High").length,"High priority","hot"],[A.filter(p=>/site/i.test(p.status||"")||(p.stage||"").startsWith("Stage 5")).length,"On site / construction"],[U.length,"Need attention","hot"],[P.filter(p=>p.priority==="On Ice").length,"On ice"]];
-  if (seesBilling()) k.push([bill.filter(canBill).length,"Billing to action","warn"]);
+  if (seesBilling() && !HOL()) k.push([bill.filter(canBill).length,"Billing to action","warn"]);
   const keys = ["active","high","site","attn","ice","bill"];
   const lists = {active: A, high: A.filter(p=>p.priority==="High"), site: A.filter(p=>/site/i.test(p.status||"")||(p.stage||"").startsWith("Stage 5")), attn: U, ice: P.filter(p=>p.priority==="On Ice"), bill: bill.filter(canBill)};
   k.forEach((x,i) => x[3] = keys[i]);
-  if (seesBD()) k.push([bdOpen().length,"New work leads","lead","leads"]);
+  if (seesBD() && !HOL()) k.push([bdOpen().length,"New work leads","lead","leads"]);
   const click = isDir(), cur = click && OVF && lists[OVF] ? OVF : null, curK = cur ? k.find(x => x[3] === cur) : null;
   const ovList = cur ? `<section class="band" id="ov-list" style="padding-bottom:0"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">${esc(curK[1])} (${lists[cur].length})</h2><button class="btn" id="ov-x">Close</button></div>${lists[cur].length ? table(lists[cur].slice().sort(rank), {team:true, flat:true}) : `<p class="sub">Nothing here right now.</p>`}</div></section>` : "";
   return `<section class="band hero">${topo()}<div class="wrap">${dots}
@@ -1836,12 +1837,28 @@ const MN_ICON = {
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>',
   studio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-5h5v5"/><path d="M12 7.6l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z" fill="currentColor" stroke="none"/></svg>'
 };
+/* ---------- Holiday mode (the server decides: D.holiday is set for everyone but the exempt) ---------- */
+function HOL(){ return !!(D && D.holiday); }
+function holBanner(){
+  if (HOL()) return `<div class="band hol-band"><div class="wrap">Holiday mode · look-only until ${esc(D.holiday.back)}</div></div>`;
+  if (D && D.holidayOthers) return `<div class="band hol-band"><div class="wrap">Holiday mode is on for everyone else until ${esc(D.holidayOthers.back)}. You still see the full tracker.</div></div>`;
+  return "";
+}
+function holGreet(){
+  if (!HOL()) return;
+  const k = "mt-hol-" + new Date().toISOString().slice(0, 10); let seen = false; try { seen = sessionStorage.getItem(k) === "1"; } catch(e){}
+  if (seen) return; try { sessionStorage.setItem(k, "1"); } catch(e){}
+  const d = $("#dlg"); if (!d || d.open) return;
+  d.innerHTML = `<div class="dlg hol-card"><div class="hol-dots" aria-hidden="true"><i></i><i></i><i></i></div><h2>Happy holidays${me ? ", " + esc(me) : ""}!</h2><p>We hope you're all enjoying the break. Thank you for a massive year.</p><p class="sub">The tracker is resting too: you can see the overview and the team project lists, but nothing can be changed until ${esc(D.holiday.back)}. Notifications are paused.</p><p class="hol-sign">From all of us at MILarchi</p><button class="btn hol-ok" id="hol-ok">Back to the break</button></div>`;
+  d.showModal();
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#hol-ok")) $("#dlg").close(); });
 function mnav(h, tabs){
   MN_TABS = tabs;
   let el = document.getElementById("mnav");
   if (!el){ el = document.createElement("nav"); el.id = "mnav"; el.className = "mnav"; el.setAttribute("aria-label", "Main"); document.body.appendChild(el); }
   const cur = h === "mine" ? "mine" : h === "studio" ? "studio" : /^team-/.test(h) ? "teams" : h === "overview" ? "overview" : "more";
-  const items = (seesStudio() ? [["studio","Studio"]] : []).concat([["teams","Teams"],["overview","Overview"],["mine","My work"],["more","More"]]);
+  const items = HOL() ? [["teams","Teams"],["overview","Overview"],["more","More"]] : (seesStudio() ? [["studio","Studio"]] : []).concat([["teams","Teams"],["overview","Overview"],["mine","My work"],["more","More"]]);
   el.style.gridTemplateColumns = "repeat(" + items.length + ",1fr)";
   el.innerHTML = items.map(([k,l]) => `<button data-mn="${k}" class="${k===cur?"on":""}">${MN_ICON[k]}<span>${l}</span></button>`).join("");
 }
@@ -2021,14 +2038,17 @@ document.addEventListener("click", e => {
 addEventListener("hashchange", () => { STU.visit = null; if (onStu()) studioLoad(true); });
 function render(){
   if (!TOKEN || !D) return showLogin();
-  const h = location.hash.slice(1) || (me ? (isDir() ? "overview" : "mine") : "signin");
-  const tabs = [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]).concat(seesNotify()?[["notify","Notify"]]:[]).concat(seesPrint()?[["print","Print"]]:[]).concat(window.StudioCore && !seesStudio()?[["office","Office"]]:[]);
+  document.body.classList.toggle("hol", HOL());
+  let h = location.hash.slice(1) || (me ? (isDir() ? "overview" : "mine") : "signin");
+  if (HOL() && h !== "overview" && !/^team-/.test(h)){ h = "overview"; history.replaceState(null, "", "#overview"); }
+  const tabs = HOL() ? [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team])] : [["overview","Overview"],...D.teams.map(t=>["team-"+slug(t.team),t.team]),["mine","My work"]].concat(seesBilling()?[["billing","Billing"]]:[]).concat(seesBD()?[["newwork","New work"]]:[]).concat(seesNotify()?[["notify","Notify"]]:[]).concat(seesPrint()?[["print","Print"]]:[]).concat(window.StudioCore && !seesStudio()?[["office","Office"]]:[]);
   $("#nav").innerHTML = tabs.map(([k,l])=>`<a href="#${k}" ${k===h?'aria-current="page"':""}>${esc(l)}</a>`).join("");
   mnav(h, tabs);
   $("#who").innerHTML = me ? `<span class="av">${esc(me[0])}</span><span>${esc(me)}${ROLE()?" · "+esc(ROLE()):" · view only"}</span>${D.me&&D.me.name?"":`<button class="btn" id="out">Switch</button>`}${D.roster?`<select id="va" aria-label="View as" style="min-height:40px;padding:6px 10px"><option value="">View as…</option>${D.roster.map(r=>`<option ${viewAs&&viewAs.name===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select>`:""}<button class="btn" id="lo">Sign out</button>` : `<a class="btn" href="#signin" style="text-decoration:none">Sign in</a>`;
   const t = D.teams.find(t=>"team-"+slug(t.team)===h);
-  $("#view").innerHTML = (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : h==="notify" ? notifyView() : h==="print" ? printView() : h==="studio" ? studioView() : h==="office" ? officeView() : t ? teamView(t) : overview());
+  $("#view").innerHTML = holBanner() + (viewAs?`<div class="band" style="padding-block:10px;background:var(--mag);color:#fff"><div class="wrap">Viewing as <b>${esc(viewAs.name)}</b> (${esc(viewAs.role||"no role")}${viewAs.leads&&viewAs.leads.length?", leads "+esc(viewAs.leads.join(", ")):""}). ${D.me&&D.me.role==="Admin"?"Test mode: to-dos and points act as "+esc(viewAs.name)+". Project edits still save as you.":"Anything you save still saves as you."} <button class="btn" id="vax" style="margin-left:8px;color:#111114">Back to me</button></div></div>`:"") + (h==="signin" ? signin() : h==="mine" ? mine() : h==="billing" ? billing() : h==="newwork" ? newWork() : h==="notify" ? notifyView() : h==="print" ? printView() : h==="studio" ? studioView() : h==="office" ? officeView() : t ? teamView(t) : overview());
   window.scrollTo(0,0);
+  holGreet();
 }
 function rerenderTable(){
   if (location.hash==="#billing"){ const pos=$("#q").selectionStart; $("#view").innerHTML = billing(); const q=$("#q"); q.focus(); q.setSelectionRange(pos,pos); return; }
@@ -2041,10 +2061,10 @@ document.addEventListener("click", e => {
   const np = e.target.closest("#np"); if (np){ newForm(np.dataset.team||""); return; }
   if (e.target.closest("#vax")){ viewAs = null; me = real(); render(); return; }
   if (e.target.closest("#out") || e.target.closest("#lo")){ signOutNow(); return; }
-  const r = e.target.closest("[data-id]"); if (r) detail(D.projects[+r.dataset.id]);
+  const r = e.target.closest("[data-id]"); if (r){ if (HOL()) toast("Project details are back on " + D.holiday.back + ". Enjoy the break!"); else detail(D.projects[+r.dataset.id]); }
   if (e.target === $("#dlg")) $("#dlg").close();
 });
-document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.matches("tr.row")) detail(D.projects[+e.target.dataset.id]); });
+document.addEventListener("keydown", e => { if (e.key==="Enter" && e.target.matches("tr.row") && !HOL()) detail(D.projects[+e.target.dataset.id]); });
 document.addEventListener("input", e => {
   if (e.target.id==="ta-text" || e.target.id==="te-text"){ const sel = $(e.target.id==="ta-text" ? "#ta-size" : "#te-size"); if (sel && sel.options[0]) sel.options[0].textContent = "Auto: " + guessSize(e.target.value); }
   if (e.target.id==="va"){ viewAs = (D.roster||[]).find(r=>r.name===e.target.value) || null; me = viewAs ? viewAs.name : real(); location.hash = "mine"; render(); return; }
