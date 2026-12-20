@@ -662,7 +662,7 @@ const GO = (function mk(ok, fail){ return new Proxy({}, { get: (_, k) => k === "
 /* Saves go to the Sheet in the background, one after another. The screen has already changed. */
 const Q = {n: 0, chain: Promise.resolve(), again: false};
 let HOLD = null, SL = null;
-function saveLocal(){ clearTimeout(SL); SL = setTimeout(() => { try { if (D) localStorage.setItem("mt-data", JSON.stringify(D)); } catch(e){} }, 600); }
+function saveLocal(){ clearTimeout(SL); SL = setTimeout(() => { try { const S = D && D._full ? D._full : D; if (S) localStorage.setItem("mt-data", JSON.stringify(S)); } catch(e){} }, 600); }
 function qPill(){ let el = document.getElementById("q-pill"); if (!el){ el = document.createElement("div"); el.id = "q-pill"; document.body.appendChild(el); } el.textContent = Q.n ? "Saving to the Sheet" + (Q.n > 1 ? " (" + Q.n + ")" : "") + "…" : "Saved"; el.classList.toggle("show", !!Q.n); }
 function bg(fn, args, ok, fail){
   Q.n++; qPill();
@@ -1839,14 +1839,27 @@ const MN_ICON = {
 };
 /* ---------- Holiday mode (the server decides: D.holiday is set for everyone but the exempt) ---------- */
 function HOL(){ return !!(D && D.holiday); }
+/* You (exempt) using "View as" during the holidays: show exactly what they get - the same cut-down data and screens. */
+const HOL_KEEP = ["_id","row","id","name","group","team","year","stage","status","priority","progress","drafter","overseer","next_deadline","last_update"];
+function holPreview(){
+  const F = D && D._full ? D._full : D;
+  if (viewAs && F && F.holidayOthers){
+    if (D._full) return;
+    const H = Object.assign({}, F);
+    H.projects = F.projects.map(p => { const o = {}; HOL_KEEP.forEach(k => { if (k in p) o[k] = p[k]; }); if (p.holds) o.holds = "On hold"; return o; });
+    H.actions = { rows: [] }; H.points = null; H.orders = {}; delete H.bd; delete H.xero; delete H.archDone; delete H.holidayOthers;
+    H.holiday = { until: F.holidayOthers.until, back: F.holidayOthers.back, preview: true };
+    H._full = F; D = H;
+  } else if (D && D._full){ D = D._full; }
+}
 function holBanner(){
-  if (HOL()) return `<div class="band hol-band"><div class="wrap">Holiday mode · look-only until ${esc(D.holiday.back)}</div></div>`;
+  if (HOL()) return `<div class="band hol-band"><div class="wrap">Holiday mode · look-only until ${esc(D.holiday.back)}${D.holiday.preview ? " · preview of what " + esc(me || "") + " sees" : ""}</div></div>`;
   if (D && D.holidayOthers) return `<div class="band hol-band"><div class="wrap">Holiday mode is on for everyone else until ${esc(D.holidayOthers.back)}. You still see the full tracker.</div></div>`;
   return "";
 }
 function holGreet(){
   if (!HOL()) return;
-  const k = "mt-hol-" + new Date().toISOString().slice(0, 10); let seen = false; try { seen = sessionStorage.getItem(k) === "1"; } catch(e){}
+  const k = "mt-hol-" + new Date().toISOString().slice(0, 10) + "-" + (me || ""); let seen = false; try { seen = sessionStorage.getItem(k) === "1"; } catch(e){}
   if (seen) return; try { sessionStorage.setItem(k, "1"); } catch(e){}
   const d = $("#dlg"); if (!d || d.open) return;
   d.innerHTML = `<div class="dlg hol-card"><div class="hol-dots" aria-hidden="true"><i></i><i></i><i></i></div><h2>Happy holidays${me ? ", " + esc(me) : ""}!</h2><p>We hope you're all enjoying the break. Thank you for a massive year.</p><p class="sub">The tracker is resting too: you can see the overview and the team project lists, but nothing can be changed until ${esc(D.holiday.back)}. Notifications are paused.</p><p class="hol-sign">From all of us at MILarchi</p><button class="btn hol-ok" id="hol-ok">Back to the break</button></div>`;
@@ -2038,6 +2051,7 @@ document.addEventListener("click", e => {
 addEventListener("hashchange", () => { STU.visit = null; if (onStu()) studioLoad(true); });
 function render(){
   if (!TOKEN || !D) return showLogin();
+  holPreview();
   document.body.classList.toggle("hol", HOL());
   let h = location.hash.slice(1) || (me ? (isDir() ? "overview" : "mine") : "signin");
   if (HOL() && h !== "overview" && !/^team-/.test(h)){ h = "overview"; history.replaceState(null, "", "#overview"); }
